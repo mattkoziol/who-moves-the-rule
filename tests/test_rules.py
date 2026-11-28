@@ -37,7 +37,25 @@ def test_rewritten_paragraph_revised():
     assert row.best_ratio < 0.75 and row.revised
 
 
-def test_missing_section_counts_as_removed():
+def test_missing_section_searches_whole_final_rule():
     r = revision(paragraphs(PROP), paragraphs(FINAL))
     row = r[r.section == "141.900"].iloc[0]
-    assert row.best_ratio == 0.0 and row.revised and row.best_final_text == ""
+    assert row.revised and row.best_final_text != ""
+
+
+def test_renumbered_section_not_revised():
+    final = paragraphs(FINAL.replace(b"141.61", b"141.902"))
+    r = revision(paragraphs(PROP), final)
+    assert not r[r.text.str.contains("PFOA")].iloc[0].revised
+
+
+def test_empty_final_counts_as_removed():
+    r = revision(paragraphs(PROP), paragraphs(b"<RULE></RULE>"))
+    assert (r.best_ratio == 0).all() and r.revised.all()
+
+
+def test_placeholder_paragraphs_flagged():
+    prop = paragraphs(PROP)
+    prop.loc[len(prop)] = ["141.61", 9, "(4) The effective date for paragraph (c) is [DATE OF PUBLICATION OF FINAL RULE IN THE FEDERAL REGISTER]."]
+    r = revision(prop, paragraphs(FINAL))
+    assert r.placeholder.tolist() == [False, False, False, True]

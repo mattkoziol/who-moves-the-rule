@@ -7,6 +7,7 @@ from lxml import etree
 
 REVISED_BELOW = 0.75
 MIN_CHARS = 40
+PLACEHOLDER = r"\[(?:DATE|INSERT|EFFECTIVE|[A-Z ]{8,})"
 
 
 def fr_xml(doc_number: str) -> bytes:
@@ -43,10 +44,13 @@ def best_match(text: str, candidates: list[str]) -> tuple[float, str]:
 
 def revision(prop: pd.DataFrame, final: pd.DataFrame) -> pd.DataFrame:
     by_section = final.groupby("section")["text"].apply(list).to_dict()
-    matches = [best_match(t, by_section.get(s, [])) for s, t in zip(prop["section"], prop["text"])]
+    everything = final["text"].tolist()
+    # a section absent from the final rule may have been renumbered (e.g. "141.XX" -> "141.902"): search all of it
+    matches = [best_match(t, by_section.get(s) or everything) for s, t in zip(prop["section"], prop["text"])]
     out = prop.copy()
     out["best_ratio"] = [round(r, 4) for r, _ in matches]
     out["best_final_text"] = [t for _, t in matches]
     out["revised"] = out["best_ratio"] < REVISED_BELOW
     out["n_chars"] = out["text"].str.len()
+    out["placeholder"] = out["text"].str.contains(PLACEHOLDER, regex=True)
     return out

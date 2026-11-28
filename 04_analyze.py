@@ -9,6 +9,7 @@ from config import RULES
 from match import attention
 
 paras = pd.read_parquet("data/paragraphs.parquet")
+paras = paras[~paras.placeholder]
 comments = pd.read_parquet("data/comments.parquet")
 matches = pd.read_parquet("data/matches.parquet")
 
