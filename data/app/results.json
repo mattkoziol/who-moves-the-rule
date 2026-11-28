@@ -1,0 +1,710 @@
+{
+ "n_paragraphs": 720,
+ "n_placeholder_excluded": 6,
+ "measures": {
+  "similarity": {
+   "all": {
+    "n": 720,
+    "revised": 106,
+    "revision_rate": {
+     "rate": 0.14722222222222223,
+     "lo": 0.12222222222222222,
+     "hi": 0.1736111111111111
+    },
+    "by_group": {
+     "1-2": {
+      "n": 233,
+      "rate": 0.1072961373390558,
+      "lo": 0.06866952789699571,
+      "hi": 0.1459227467811159
+     },
+     "3+": {
+      "n": 317,
+      "rate": 0.12302839116719243,
+      "lo": 0.08832807570977919,
+      "hi": 0.1608832807570978
+     },
+     "none": {
+      "n": 170,
+      "rate": 0.24705882352941178,
+      "lo": 0.18235294117647058,
+      "hi": 0.31176470588235294
+     }
+    },
+    "rr_any_vs_none": {
+     "rr": 0.47099567099567097,
+     "lo": 0.33652272727272725,
+     "hi": 0.6743801652892563
+    },
+    "rate_if_regulated_industry": {
+     "n": 363,
+     "rate": 0.12121212121212122,
+     "lo": 0.0881542699724518,
+     "hi": 0.15702479338842976,
+     "rate_without": 0.17366946778711484
+    },
+    "rate_if_advocacy": {
+     "n": 321,
+     "rate": 0.11214953271028037,
+     "lo": 0.08099688473520249,
+     "hi": 0.14641744548286603,
+     "rate_without": 0.17543859649122806
+    },
+    "rate_if_government": {
+     "n": 158,
+     "rate": 0.13924050632911392,
+     "lo": 0.08860759493670886,
+     "hi": 0.1962025316455696,
+     "rate_without": 0.1494661921708185
+    },
+    "rate_if_individual": {
+     "n": 358,
+     "rate": 0.13128491620111732,
+     "lo": 0.09776536312849161,
+     "hi": 0.16759776536312848,
+     "rate_without": 0.16298342541436464
+    }
+   },
+   "pfas": {
+    "n": 75,
+    "revised": 42,
+    "revision_rate": {
+     "rate": 0.56,
+     "lo": 0.4533333333333333,
+     "hi": 0.6666666666666666
+    },
+    "by_group": {
+     "1-2": {
+      "n": 15,
+      "rate": 0.4,
+      "lo": 0.13333333333333333,
+      "hi": 0.6666666666666666
+     },
+     "3+": {
+      "n": 9,
+      "rate": 0.5555555555555556,
+      "lo": 0.2222222222222222,
+      "hi": 0.8888888888888888
+     },
+     "none": {
+      "n": 51,
+      "rate": 0.6078431372549019,
+      "lo": 0.47058823529411764,
+      "hi": 0.7254901960784313
+     }
+    },
+    "rr_any_vs_none": {
+     "rr": 0.7540322580645161,
+     "lo": 0.42500000000000004,
+     "hi": 1.159332386363635
+    },
+    "rate_if_regulated_industry": {
+     "n": 11,
+     "rate": 0.5454545454545454,
+     "lo": 0.2727272727272727,
+     "hi": 0.8181818181818182,
+     "rate_without": 0.5625
+    },
+    "rate_if_advocacy": {
+     "n": 14,
+     "rate": 0.35714285714285715,
+     "lo": 0.14285714285714285,
+     "hi": 0.6428571428571429,
+     "rate_without": 0.6065573770491803
+    },
+    "rate_if_government": {
+     "n": 5,
+     "rate": 0.8,
+     "lo": 0.4,
+     "hi": 1.0,
+     "rate_without": 0.5428571428571428
+    },
+    "rate_if_individual": {
+     "n": 12,
+     "rate": 0.5833333333333334,
+     "lo": 0.3333333333333333,
+     "hi": 0.8333333333333334,
+     "rate_without": 0.5555555555555556
+    }
+   },
+   "vehicles": {
+    "n": 645,
+    "revised": 64,
+    "revision_rate": {
+     "rate": 0.09922480620155039,
+     "lo": 0.07596899224806201,
+     "hi": 0.12248062015503876
+    },
+    "by_group": {
+     "1-2": {
+      "n": 218,
+      "rate": 0.0871559633027523,
+      "lo": 0.05045871559633028,
+      "hi": 0.12385321100917432
+     },
+     "3+": {
+      "n": 308,
+      "rate": 0.11038961038961038,
+      "lo": 0.07792207792207792,
+      "hi": 0.1461038961038961
+     },
+     "none": {
+      "n": 119,
+      "rate": 0.09243697478991597,
+      "lo": 0.04201680672268908,
+      "hi": 0.15126050420168066
+     }
+    },
+    "rr_any_vs_none": {
+     "rr": 1.0900449360525406,
+     "lo": 0.6253921102661598,
+     "hi": 2.5341230988593137
+    },
+    "rate_if_regulated_industry": {
+     "n": 352,
+     "rate": 0.10795454545454546,
+     "lo": 0.07670454545454546,
+     "hi": 0.14204545454545456,
+     "rate_without": 0.08873720136518772
+    },
+    "rate_if_advocacy": {
+     "n": 307,
+     "rate": 0.10097719869706841,
+     "lo": 0.06840390879478828,
+     "hi": 0.13355048859934854,
+     "rate_without": 0.09763313609467456
+    },
+    "rate_if_government": {
+     "n": 153,
+     "rate": 0.11764705882352941,
+     "lo": 0.0718954248366013,
+     "hi": 0.16993464052287582,
+     "rate_without": 0.09349593495934959
+    },
+    "rate_if_individual": {
+     "n": 346,
+     "rate": 0.11560693641618497,
+     "lo": 0.08092485549132948,
+     "hi": 0.15028901734104047,
+     "rate_without": 0.0802675585284281
+    }
+   },
+   "logit_by_type": [
+    {
+     "term": "regulated industry (log1p commenters)",
+     "odds_ratio": 1.482,
+     "lo": 0.929,
+     "hi": 2.418
+    },
+    {
+     "term": "advocacy (log1p commenters)",
+     "odds_ratio": 0.614,
+     "lo": 0.351,
+     "hi": 1.001
+    },
+    {
+     "term": "government (log1p commenters)",
+     "odds_ratio": 1.461,
+     "lo": 0.667,
+     "hi": 3.054
+    },
+    {
+     "term": "individual (log1p commenters)",
+     "odds_ratio": 1.117,
+     "lo": 0.783,
+     "hi": 1.56
+    },
+    {
+     "term": "vehicles rule",
+     "odds_ratio": 0.075,
+     "lo": 0.039,
+     "hi": 0.123
+    },
+    {
+     "term": "paragraph length (log chars)",
+     "odds_ratio": 0.761,
+     "lo": 0.551,
+     "hi": 1.021
+    }
+   ]
+  },
+  "citation": {
+   "all": {
+    "n": 720,
+    "revised": 106,
+    "revision_rate": {
+     "rate": 0.14722222222222223,
+     "lo": 0.12222222222222222,
+     "hi": 0.1736111111111111
+    },
+    "by_group": {
+     "1-2": {
+      "n": 238,
+      "rate": 0.08823529411764706,
+      "lo": 0.05042016806722689,
+      "hi": 0.12605042016806722
+     },
+     "3+": {
+      "n": 368,
+      "rate": 0.15217391304347827,
+      "lo": 0.11684782608695653,
+      "hi": 0.1875
+     },
+     "none": {
+      "n": 114,
+      "rate": 0.2543859649122807,
+      "lo": 0.17543859649122806,
+      "hi": 0.3333333333333333
+     }
+    },
+    "rr_any_vs_none": {
+     "rr": 0.499487879822465,
+     "lo": 0.35326300332629645,
+     "hi": 0.7524752475247526
+    },
+    "rate_if_regulated_industry": {
+     "n": 594,
+     "rate": 0.11784511784511785,
+     "lo": 0.09259259259259259,
+     "hi": 0.14309764309764308,
+     "rate_without": 0.2857142857142857
+    },
+    "rate_if_advocacy": {
+     "n": 253,
+     "rate": 0.1422924901185771,
+     "lo": 0.09881422924901186,
+     "hi": 0.1857707509881423,
+     "rate_without": 0.14989293361884368
+    },
+    "rate_if_government": {
+     "n": 141,
+     "rate": 0.3191489361702128,
+     "lo": 0.24113475177304963,
+     "hi": 0.3971631205673759,
+     "rate_without": 0.10535405872193437
+    },
+    "rate_if_individual": {
+     "n": 197,
+     "rate": 0.2182741116751269,
+     "lo": 0.16243654822335024,
+     "hi": 0.27918781725888325,
+     "rate_without": 0.12045889101338432
+    }
+   },
+   "pfas": {
+    "n": 75,
+    "revised": 42,
+    "revision_rate": {
+     "rate": 0.56,
+     "lo": 0.4533333333333333,
+     "hi": 0.6666666666666666
+    },
+    "by_group": {
+     "1-2": {
+      "n": 20,
+      "rate": 0.5,
+      "lo": 0.3,
+      "hi": 0.7
+     },
+     "3+": {
+      "n": 36,
+      "rate": 0.5833333333333334,
+      "lo": 0.4166666666666667,
+      "hi": 0.7222222222222222
+     },
+     "none": {
+      "n": 19,
+      "rate": 0.5789473684210527,
+      "lo": 0.3684210526315789,
+      "hi": 0.7894736842105263
+     }
+    },
+    "rr_any_vs_none": {
+     "rr": 0.9561688311688312,
+     "lo": 0.6360900297619048,
+     "hi": 1.6479591836734693
+    },
+    "rate_if_regulated_industry": {
+     "n": 44,
+     "rate": 0.5454545454545454,
+     "lo": 0.38636363636363635,
+     "hi": 0.7045454545454546,
+     "rate_without": 0.5806451612903226
+    },
+    "rate_if_advocacy": {
+     "n": 37,
+     "rate": 0.6216216216216216,
+     "lo": 0.4594594594594595,
+     "hi": 0.7837837837837838,
+     "rate_without": 0.5
+    },
+    "rate_if_government": {
+     "n": 53,
+     "rate": 0.5660377358490566,
+     "lo": 0.4339622641509434,
+     "hi": 0.6981132075471698,
+     "rate_without": 0.5454545454545454
+    },
+    "rate_if_individual": {
+     "n": 38,
+     "rate": 0.5,
+     "lo": 0.34210526315789475,
+     "hi": 0.6578947368421053,
+     "rate_without": 0.6216216216216216
+    }
+   },
+   "vehicles": {
+    "n": 645,
+    "revised": 64,
+    "revision_rate": {
+     "rate": 0.09922480620155039,
+     "lo": 0.07596899224806201,
+     "hi": 0.12248062015503876
+    },
+    "by_group": {
+     "1-2": {
+      "n": 218,
+      "rate": 0.05045871559633028,
+      "lo": 0.022935779816513763,
+      "hi": 0.08256880733944955
+     },
+     "3+": {
+      "n": 332,
+      "rate": 0.10542168674698796,
+      "lo": 0.07228915662650602,
+      "hi": 0.14156626506024098
+     },
+     "none": {
+      "n": 95,
+      "rate": 0.18947368421052632,
+      "lo": 0.11578947368421053,
+      "hi": 0.2631578947368421
+     }
+    },
+    "rr_any_vs_none": {
+     "rr": 0.44141414141414137,
+     "lo": 0.2762727272727273,
+     "hi": 0.7707954545454535
+    },
+    "rate_if_regulated_industry": {
+     "n": 550,
+     "rate": 0.08363636363636363,
+     "lo": 0.06,
+     "hi": 0.10727272727272727,
+     "rate_without": 0.18947368421052632
+    },
+    "rate_if_advocacy": {
+     "n": 216,
+     "rate": 0.06018518518518518,
+     "lo": 0.027777777777777776,
+     "hi": 0.09259259259259259,
+     "rate_without": 0.11888111888111888
+    },
+    "rate_if_government": {
+     "n": 88,
+     "rate": 0.17045454545454544,
+     "lo": 0.10227272727272728,
+     "hi": 0.25,
+     "rate_without": 0.08797127468581688
+    },
+    "rate_if_individual": {
+     "n": 159,
+     "rate": 0.1509433962264151,
+     "lo": 0.09433962264150944,
+     "hi": 0.20754716981132076,
+     "rate_without": 0.0823045267489712
+    }
+   },
+   "logit_by_type": [
+    {
+     "term": "regulated industry (log1p commenters)",
+     "odds_ratio": 0.808,
+     "lo": 0.393,
+     "hi": 1.662
+    },
+    {
+     "term": "advocacy (log1p commenters)",
+     "odds_ratio": 0.526,
+     "lo": 0.27,
+     "hi": 0.962
+    },
+    {
+     "term": "government (log1p commenters)",
+     "odds_ratio": 3.699,
+     "lo": 1.033,
+     "hi": 13.522
+    },
+    {
+     "term": "individual (log1p commenters)",
+     "odds_ratio": 1.447,
+     "lo": 0.39,
+     "hi": 4.838
+    },
+    {
+     "term": "vehicles rule",
+     "odds_ratio": 0.158,
+     "lo": 0.058,
+     "hi": 0.352
+    },
+    {
+     "term": "paragraph length (log chars)",
+     "odds_ratio": 0.853,
+     "lo": 0.629,
+     "hi": 1.135
+    }
+   ]
+  }
+ },
+ "logit_volume_vs_substance": [
+  {
+   "term": "people incl. mass campaigns (log1p)",
+   "odds_ratio": 0.879,
+   "lo": 0.766,
+   "hi": 0.978
+  },
+  {
+   "term": "organizations commenting (log1p)",
+   "odds_ratio": 1.546,
+   "lo": 1.068,
+   "hi": 2.34
+  },
+  {
+   "term": "vehicles rule",
+   "odds_ratio": 0.071,
+   "lo": 0.037,
+   "hi": 0.117
+  },
+  {
+   "term": "paragraph length (log chars)",
+   "odds_ratio": 0.792,
+   "lo": 0.575,
+   "hi": 1.053
+  }
+ ],
+ "corr_similarity_vs_citation": -0.006,
+ "match_eval": {
+  "pfas": {
+   "n_labeled_chunks": 19,
+   "n_labeled_comments": 8,
+   "n_sections": 14,
+   "random": {
+    "acc@1": 0.211,
+    "acc@3": 0.316,
+    "acc@5": 0.579
+   },
+   "tfidf": {
+    "acc@1": 0.368,
+    "acc@3": 0.579,
+    "acc@5": 0.632
+   },
+   "embedding": {
+    "acc@1": 0.368,
+    "acc@3": 0.526,
+    "acc@5": 0.579
+   },
+   "hybrid": {
+    "acc@1": 0.421,
+    "acc@3": 0.579,
+    "acc@5": 0.632
+   },
+   "curve": [
+    {
+     "coverage": 0.05,
+     "precision": 0.0
+    },
+    {
+     "coverage": 0.1,
+     "precision": 0.0
+    },
+    {
+     "coverage": 0.15,
+     "precision": 0.0
+    },
+    {
+     "coverage": 0.2,
+     "precision": 0.0
+    },
+    {
+     "coverage": 0.25,
+     "precision": 0.25
+    },
+    {
+     "coverage": 0.3,
+     "precision": 0.4
+    },
+    {
+     "coverage": 0.35,
+     "precision": 0.333
+    },
+    {
+     "coverage": 0.4,
+     "precision": 0.429
+    },
+    {
+     "coverage": 0.45,
+     "precision": 0.375
+    },
+    {
+     "coverage": 0.5,
+     "precision": 0.333
+    },
+    {
+     "coverage": 0.55,
+     "precision": 0.3
+    },
+    {
+     "coverage": 0.6,
+     "precision": 0.273
+    },
+    {
+     "coverage": 0.65,
+     "precision": 0.25
+    },
+    {
+     "coverage": 0.7,
+     "precision": 0.308
+    },
+    {
+     "coverage": 0.75,
+     "precision": 0.357
+    },
+    {
+     "coverage": 0.8,
+     "precision": 0.4
+    },
+    {
+     "coverage": 0.85,
+     "precision": 0.375
+    },
+    {
+     "coverage": 0.9,
+     "precision": 0.353
+    },
+    {
+     "coverage": 0.95,
+     "precision": 0.389
+    },
+    {
+     "coverage": 1.0,
+     "precision": 0.421
+    }
+   ],
+   "chunks_matched": 620
+  },
+  "vehicles": {
+   "n_labeled_chunks": 236,
+   "n_labeled_comments": 28,
+   "n_sections": 74,
+   "random": {
+    "acc@1": 0.013,
+    "acc@3": 0.068,
+    "acc@5": 0.102
+   },
+   "tfidf": {
+    "acc@1": 0.212,
+    "acc@3": 0.407,
+    "acc@5": 0.487
+   },
+   "embedding": {
+    "acc@1": 0.208,
+    "acc@3": 0.39,
+    "acc@5": 0.475
+   },
+   "hybrid": {
+    "acc@1": 0.246,
+    "acc@3": 0.403,
+    "acc@5": 0.492
+   },
+   "curve": [
+    {
+     "coverage": 0.05,
+     "precision": 0.636
+    },
+    {
+     "coverage": 0.1,
+     "precision": 0.478
+    },
+    {
+     "coverage": 0.15,
+     "precision": 0.4
+    },
+    {
+     "coverage": 0.2,
+     "precision": 0.383
+    },
+    {
+     "coverage": 0.25,
+     "precision": 0.373
+    },
+    {
+     "coverage": 0.3,
+     "precision": 0.386
+    },
+    {
+     "coverage": 0.35,
+     "precision": 0.378
+    },
+    {
+     "coverage": 0.4,
+     "precision": 0.383
+    },
+    {
+     "coverage": 0.45,
+     "precision": 0.368
+    },
+    {
+     "coverage": 0.5,
+     "precision": 0.342
+    },
+    {
+     "coverage": 0.55,
+     "precision": 0.333
+    },
+    {
+     "coverage": 0.6,
+     "precision": 0.319
+    },
+    {
+     "coverage": 0.65,
+     "precision": 0.314
+    },
+    {
+     "coverage": 0.7,
+     "precision": 0.315
+    },
+    {
+     "coverage": 0.75,
+     "precision": 0.294
+    },
+    {
+     "coverage": 0.8,
+     "precision": 0.277
+    },
+    {
+     "coverage": 0.85,
+     "precision": 0.28
+    },
+    {
+     "coverage": 0.9,
+     "precision": 0.264
+    },
+    {
+     "coverage": 0.95,
+     "precision": 0.259
+    },
+    {
+     "coverage": 1.0,
+     "precision": 0.246
+    }
+   ],
+   "chunks_matched": 5625
+  },
+  "pooled": {
+   "threshold": 9.169,
+   "target_precision": 0.35,
+   "labeled_above": 114,
+   "labeled_total": 255,
+   "precision_above": 0.351
+  }
+ }
+}

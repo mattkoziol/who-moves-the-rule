@@ -19,6 +19,10 @@ m = pd.read_parquet("data/matches.parquet")
 m = m.merge(comments[["comment_id", "submitter", "ctype", "commenter", "dup_count"]], on="comment_id")
 m.to_parquet(APP / "matches.parquet", index=False)
 
+k = pd.read_parquet("data/citations.parquet")
+k.merge(comments[["comment_id", "submitter", "ctype", "commenter"]], on="comment_id").to_parquet(
+    APP / "citations.parquet", index=False)
+
 shutil.copy("data/results.json", APP / "results.json")
 for f in APP.iterdir():
     print(f"{f.name}: {f.stat().st_size / 1e6:.1f} MB")

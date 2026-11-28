@@ -76,3 +76,23 @@ def attention(matches: pd.DataFrame, comments: pd.DataFrame, para_ids: list[str]
         out[f"att_{t}"] = camp[camp.ctype == t].groupby("para_id").size()
     out["people"] = m.groupby("para_id")["people"].sum()
     return out.fillna(0).astype(int).reset_index()
+
+
+def hybrid(emb_scores: np.ndarray, tfidf_scores: np.ndarray) -> np.ndarray:
+    """Sum of per-chunk z-scores: high only where a chunk singles out a paragraph under both methods."""
+    def z(s):
+        return (s - s.mean(axis=1, keepdims=True)) / s.std(axis=1, keepdims=True).clip(1e-9)
+    return z(emb_scores) + z(tfidf_scores)
+
+
+def citation_attention(cites: pd.DataFrame, comments: pd.DataFrame, paras: pd.DataFrame) -> pd.DataFrame:
+    c = comments.set_index("comment_id")
+    camp_type = (comments.sort_values("dup_count", ascending=False).drop_duplicates("commenter")
+                 .set_index("commenter")["ctype"])
+    k = cites.assign(commenter=c.loc[cites.comment_id, "commenter"].values).drop_duplicates(["section", "commenter"])
+    k["ctype"] = camp_type.loc[k.commenter].values
+    out = paras[["para_id", "section"]].copy()
+    out["cite_attention"] = out.section.map(k.groupby("section").size())
+    for t in TYPES:
+        out[f"cite_{t}"] = out.section.map(k[k.ctype == t].groupby("section").size())
+    return out.drop(columns="section").fillna(0).astype({col: int for col in out.columns if col.startswith("cite")})

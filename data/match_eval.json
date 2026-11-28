@@ -1,0 +1,225 @@
+{
+ "pfas": {
+  "n_labeled_chunks": 19,
+  "n_labeled_comments": 8,
+  "n_sections": 14,
+  "random": {
+   "acc@1": 0.211,
+   "acc@3": 0.316,
+   "acc@5": 0.579
+  },
+  "tfidf": {
+   "acc@1": 0.368,
+   "acc@3": 0.579,
+   "acc@5": 0.632
+  },
+  "embedding": {
+   "acc@1": 0.368,
+   "acc@3": 0.526,
+   "acc@5": 0.579
+  },
+  "hybrid": {
+   "acc@1": 0.421,
+   "acc@3": 0.579,
+   "acc@5": 0.632
+  },
+  "curve": [
+   {
+    "coverage": 0.05,
+    "precision": 0.0
+   },
+   {
+    "coverage": 0.1,
+    "precision": 0.0
+   },
+   {
+    "coverage": 0.15,
+    "precision": 0.0
+   },
+   {
+    "coverage": 0.2,
+    "precision": 0.0
+   },
+   {
+    "coverage": 0.25,
+    "precision": 0.25
+   },
+   {
+    "coverage": 0.3,
+    "precision": 0.4
+   },
+   {
+    "coverage": 0.35,
+    "precision": 0.333
+   },
+   {
+    "coverage": 0.4,
+    "precision": 0.429
+   },
+   {
+    "coverage": 0.45,
+    "precision": 0.375
+   },
+   {
+    "coverage": 0.5,
+    "precision": 0.333
+   },
+   {
+    "coverage": 0.55,
+    "precision": 0.3
+   },
+   {
+    "coverage": 0.6,
+    "precision": 0.273
+   },
+   {
+    "coverage": 0.65,
+    "precision": 0.25
+   },
+   {
+    "coverage": 0.7,
+    "precision": 0.308
+   },
+   {
+    "coverage": 0.75,
+    "precision": 0.357
+   },
+   {
+    "coverage": 0.8,
+    "precision": 0.4
+   },
+   {
+    "coverage": 0.85,
+    "precision": 0.375
+   },
+   {
+    "coverage": 0.9,
+    "precision": 0.353
+   },
+   {
+    "coverage": 0.95,
+    "precision": 0.389
+   },
+   {
+    "coverage": 1.0,
+    "precision": 0.421
+   }
+  ],
+  "chunks_matched": 620
+ },
+ "vehicles": {
+  "n_labeled_chunks": 236,
+  "n_labeled_comments": 28,
+  "n_sections": 74,
+  "random": {
+   "acc@1": 0.013,
+   "acc@3": 0.068,
+   "acc@5": 0.102
+  },
+  "tfidf": {
+   "acc@1": 0.212,
+   "acc@3": 0.407,
+   "acc@5": 0.487
+  },
+  "embedding": {
+   "acc@1": 0.208,
+   "acc@3": 0.39,
+   "acc@5": 0.475
+  },
+  "hybrid": {
+   "acc@1": 0.246,
+   "acc@3": 0.403,
+   "acc@5": 0.492
+  },
+  "curve": [
+   {
+    "coverage": 0.05,
+    "precision": 0.636
+   },
+   {
+    "coverage": 0.1,
+    "precision": 0.478
+   },
+   {
+    "coverage": 0.15,
+    "precision": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "precision": 0.383
+   },
+   {
+    "coverage": 0.25,
+    "precision": 0.373
+   },
+   {
+    "coverage": 0.3,
+    "precision": 0.386
+   },
+   {
+    "coverage": 0.35,
+    "precision": 0.378
+   },
+   {
+    "coverage": 0.4,
+    "precision": 0.383
+   },
+   {
+    "coverage": 0.45,
+    "precision": 0.368
+   },
+   {
+    "coverage": 0.5,
+    "precision": 0.342
+   },
+   {
+    "coverage": 0.55,
+    "precision": 0.333
+   },
+   {
+    "coverage": 0.6,
+    "precision": 0.319
+   },
+   {
+    "coverage": 0.65,
+    "precision": 0.314
+   },
+   {
+    "coverage": 0.7,
+    "precision": 0.315
+   },
+   {
+    "coverage": 0.75,
+    "precision": 0.294
+   },
+   {
+    "coverage": 0.8,
+    "precision": 0.277
+   },
+   {
+    "coverage": 0.85,
+    "precision": 0.28
+   },
+   {
+    "coverage": 0.9,
+    "precision": 0.264
+   },
+   {
+    "coverage": 0.95,
+    "precision": 0.259
+   },
+   {
+    "coverage": 1.0,
+    "precision": 0.246
+   }
+  ],
+  "chunks_matched": 5625
+ },
+ "pooled": {
+  "threshold": 9.169,
+  "target_precision": 0.35,
+  "labeled_above": 114,
+  "labeled_total": 255,
+  "precision_above": 0.351
+ }
+}

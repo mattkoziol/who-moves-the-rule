@@ -21,10 +21,11 @@ GROUP_NAMES = {"none": "No comments", "1-2": "1–2 commenters", "3+": "3+ comme
 def load():
     d = "data/app/"
     return (pd.read_parquet(d + "paragraphs.parquet"), pd.read_parquet(d + "comments.parquet"),
-            pd.read_parquet(d + "matches.parquet"), json.load(open(d + "results.json")))
+            pd.read_parquet(d + "matches.parquet"), pd.read_parquet(d + "citations.parquet"),
+            json.load(open(d + "results.json")))
 
 
-paras, comments, matches, res = load()
+paras, comments, matches, cites, res = load()
 
 
 def pct(x):
@@ -75,11 +76,18 @@ st.caption("Do the paragraphs of a proposed EPA rule that draw more public comme
            "before the rule is final, and does it matter who commented? Two major EPA rules whose comment periods "
            "ran in 2023 and that were finalized in 2024.")
 
+MEASURE_LABELS = {"Text similarity": "similarity", "Explicit section citations": "citation"}
+measure = MEASURE_LABELS[st.radio(
+    "Attention measure", list(MEASURE_LABELS), horizontal=True, key="measure",
+    help="Text similarity: comment passages matched to the paragraph they most resemble (broad, noisy). "
+         "Explicit citations: commenters who cited the paragraph's section number (exact, sparse).")]
+MEAS = res["measures"][measure]
+
 overview, who, explorer, commenters, method = st.tabs(
     ["Overview", "Who commented", "Paragraph explorer", "Commenters", "Method and limits"])
 
 with overview:
-    allr = res["rules"]["all"]
+    allr = MEAS["all"]
     c = st.columns(5)
     c[0].metric("Proposed paragraphs", f"{allr['n']:,}")
     c[1].metric("Substantially revised", pct(allr["revision_rate"]["rate"]),
@@ -91,13 +99,14 @@ with overview:
 
     scope = st.radio("Rule", ["Both rules", *RULE_NAMES.values()], horizontal=True, key="ov_rule")
     key = "all" if scope == "Both rules" else RULE_KEY[scope]
-    r = res["rules"][key]
+    r = MEAS[key]
     rows = pd.DataFrame([{"label": GROUP_NAMES[g], **v} for g, v in r["by_group"].items()])
     rows["label"] = pd.Categorical(rows["label"], list(GROUP_NAMES.values()), ordered=True)
     rows = rows.sort_values("label")
     left, right = st.columns([3, 2])
-    left.altair_chart(rate_chart(rows, "label", "Revision rate by how many distinct commenters addressed the paragraph"),
-                      use_container_width=True)
+    left.altair_chart(rate_chart(rows, "label", "Revision rate by how many distinct commenters addressed the paragraph"
+                                 if measure == "similarity" else "Revision rate by how many distinct commenters cited the section"),
+                      width="stretch")
     with right:
         if "rr_any_vs_none" in r:
             rr = r["rr_any_vs_none"]
@@ -115,12 +124,12 @@ with who:
     st.subheader("Revision rate when each type of commenter addressed a paragraph")
     scope = st.radio("Rule", ["Both rules", *RULE_NAMES.values()], horizontal=True, key="who_rule")
     key = "all" if scope == "Both rules" else RULE_KEY[scope]
-    r = res["rules"][key]
+    r = MEAS[key]
     rows = pd.DataFrame([{"label": TYPE_NAMES[t], **r[f"rate_if_{t}"]}
                          for t in ["regulated_industry", "advocacy", "government", "individual"] if f"rate_if_{t}" in r])
     if len(rows):
         st.altair_chart(rate_chart(rows, "label", "Share revised among paragraphs each type commented on"),
-                        use_container_width=True)
+                        width="stretch")
         st.dataframe(rows.rename(columns={"label": "Commenter type", "n": "Paragraphs", "rate": "Revised",
                                           "rate_without": "Revised when this type did not comment"})[
                          ["Commenter type", "Paragraphs", "Revised", "Revised when this type did not comment"]],
@@ -128,9 +137,9 @@ with who:
                                                      for k in ["Revised", "Revised when this type did not comment"]})
     st.subheader("Holding the rule and paragraph length fixed")
     a, b = st.columns(2)
-    a.altair_chart(forest(pd.DataFrame(res["logit_by_type"]), "By commenter type"), use_container_width=True)
-    b.altair_chart(forest(pd.DataFrame(res["logit_volume_vs_substance"]), "Volume vs. substance"),
-                   use_container_width=True)
+    a.altair_chart(forest(pd.DataFrame(MEAS["logit_by_type"]), "By commenter type"), width="stretch")
+    b.altair_chart(forest(pd.DataFrame(res["logit_volume_vs_substance"]), "Volume vs. substance (text similarity)"),
+                   width="stretch")
     st.caption("Logistic regressions on all proposed paragraphs (outcome: substantially revised). Attention terms are "
                "log(1 + number of distinct commenters), so an odds ratio is the change for each roughly 2.7-fold "
                "increase. Bars are 95% bootstrap intervals (1,000 resamples).")
@@ -146,21 +155,23 @@ with explorer:
     elif show == "Unchanged only":
         P = P[~P.revised]
     elif show == "Commented on only":
-        P = P[P.attention > 0]
+        P = P[(P.attention if measure == "similarity" else P.cite_attention) > 0]
     if q:
         P = P[P.text.str.contains(q, case=False, regex=False)]
     if P.empty:
         st.info("No paragraphs match these filters.")
     else:
-        P = P.sort_values(["attention", "best_ratio"], ascending=[False, True])
-        table = P[["para_id", "section", "text", "best_ratio", "revised", "attention", "att_regulated_industry",
+        P = P.sort_values(["attention" if measure == "similarity" else "cite_attention", "best_ratio"],
+                          ascending=[False, True])
+        table = P[["para_id", "section", "text", "best_ratio", "revised", "attention", "cite_attention", "att_regulated_industry",
                    "att_advocacy", "att_government", "att_individual"]].assign(text=P.text.str[:140])
         st.caption(f"{len(P):,} paragraphs. Select a row to compare the proposed and final text.")
         ev = st.dataframe(table, hide_index=True, on_select="rerun", selection_mode="single-row", key="ex_table",
                           column_config={"para_id": None, "section": "Section", "text": "Proposed text",
                                          "best_ratio": st.column_config.ProgressColumn("Text kept", format="percent",
                                                                                        min_value=0, max_value=1),
-                                         "revised": "Revised", "attention": "Commenters",
+                                         "revised": "Revised", "attention": "Commenters (similarity)",
+                                         "cite_attention": "Cited section",
                                          "att_regulated_industry": "Industry", "att_advocacy": "Advocacy",
                                          "att_government": "Gov.", "att_individual": "Individuals"})
         sel = ev.selection.rows
@@ -172,10 +183,14 @@ with explorer:
                     "</del> <em>(no matching paragraph in the final section)</em>") + "</div>", unsafe_allow_html=True)
         st.caption("Red: proposed wording that was dropped. Green: wording added in the final rule.")
         M = matches[matches.para_id == row.para_id].sort_values("score", ascending=False).drop_duplicates("commenter")
-        st.markdown(f"**Commenters matched to this paragraph: {len(M)}**")
+        K = cites[(cites.rule == rule) & (cites.section == row.section)].drop_duplicates("commenter")
+        if len(K):
+            st.markdown(f"**Cited § {row.section} explicitly ({len(K)}):** " + "; ".join(
+                f"{n} ({TYPE_NAMES.get(t, t)})" for n, t in zip(K.submitter.head(25), K.ctype.head(25))) +
+                ("…" if len(K) > 25 else ""))
+        st.markdown(f"**Commenters whose text matched this paragraph: {len(M)}**")
         for _, m in M.head(12).iterrows():
-            with st.expander(f"{m.submitter} · {TYPE_NAMES.get(m.ctype, m.ctype)} · "
-                             f"{'cited the section' if m.via == 'citation' else f'similarity {m.score:.2f}'}"):
+            with st.expander(f"{m.submitter} · {TYPE_NAMES.get(m.ctype, m.ctype)} · combined score {m.score:.1f}"):
                 st.write(m.chunk + "…")
                 st.caption(f"Regulations.gov comment {m.comment_id}")
 
@@ -193,7 +208,7 @@ with commenters:
     a.altair_chart(alt.Chart(types).mark_bar(color=BLUE, cornerRadiusEnd=4).encode(
         y=alt.Y("type:N", sort="-x", title=None), x=alt.X("n:Q", title="Distinct commenters"),
         tooltip=[alt.Tooltip("type:N", title="Type"), alt.Tooltip("n:Q", title="Commenters", format=",")])
-        .properties(title="Who commented", height=220), use_container_width=True)
+        .properties(title="Who commented", height=220), width="stretch")
     camp = C[C.is_campaign].sort_values("dup_count", ascending=False)[["submitter", "dup_count"]].head(10)
     b.markdown("**Largest mass comment campaigns**")
     b.dataframe(camp, hide_index=True, column_config={"submitter": "Sponsor",
@@ -215,19 +230,33 @@ with method:
         "each chunk is matched to its most similar proposed paragraph. The chunks that **do** cite a section number "
         "(with the number hidden) are the answer key: the table shows how often each method puts the cited section "
         "first, or in its top 3 or top 5.")
-    rows = []
-    for rule, e in ev.items():
-        for mth in ["random", "tfidf", "embedding"]:
-            rows.append({"Rule": RULE_NAMES[rule], "Method": {"random": "Random guess", "tfidf": "TF-IDF words",
-                                                              "embedding": "Embeddings (nomic-embed-text)"}[mth],
-                         **e[mth], "Labeled chunks": e["n_labeled_chunks"]})
+    METHODS = {"random": "Random guess", "tfidf": "TF-IDF words", "embedding": "Embeddings (nomic-embed-text)",
+               "hybrid": "Combined (used)"}
+    rows = [{"Rule": RULE_NAMES[rule], "Method": METHODS[mth], **ev[rule][mth], "Labeled chunks": ev[rule]["n_labeled_chunks"],
+             "Sections": ev[rule]["n_sections"]} for rule in RULE_NAMES for mth in METHODS]
     st.dataframe(pd.DataFrame(rows), hide_index=True,
                  column_config={k: st.column_config.NumberColumn(format="percent") for k in ["acc@1", "acc@3", "acc@5"]})
+    pooled = ev["pooled"]
     st.markdown(
-        "A chunk counts as addressing a paragraph when its similarity passes the cutoff at which at least half of the "
-        "answer-key chunks land in the right section (" +
-        ", ".join(f"{RULE_NAMES[k]}: {e['threshold']:.2f}" for k, e in ev.items()) +
-        "). A chunk that cites a section is also matched to the closest paragraph in that section.")
+        f"The combined score adds each chunk's standardized TF-IDF and embedding similarity, so it is high only when both "
+        f"methods single out the same paragraph. A chunk counts as addressing its top paragraph when the combined score "
+        f"is at least **{pooled['threshold']:.2f}**: the cutoff at which **{pooled['precision_above']:.0%}** of the "
+        f"{pooled['labeled_above']} answer-key chunks above it land in exactly the cited section (pooled over both rules, "
+        f"{pooled['labeled_total']} chunks). Near misses in a neighbouring section count as wrong, so this understates "
+        f"real precision.")
+    curve = pd.concat([pd.DataFrame(ev[k]["curve"]).assign(rule=RULE_NAMES[k]) for k in RULE_NAMES])
+    st.altair_chart(alt.Chart(curve).mark_line(strokeWidth=2, point=True).encode(
+        x=alt.X("coverage:Q", title="Share of answer-key chunks kept (most confident first)", axis=alt.Axis(format=".0%")),
+        y=alt.Y("precision:Q", title="Right section", axis=alt.Axis(format=".0%"), scale=alt.Scale(domain=[0, 1])),
+        color=alt.Color("rule:N", title=None, scale=alt.Scale(range=[BLUE, "#e07b39"]), legend=alt.Legend(orient="top")),
+        tooltip=[alt.Tooltip("rule:N", title="Rule"), alt.Tooltip("coverage:Q", format=".0%", title="Kept"),
+                 alt.Tooltip("precision:Q", format=".0%", title="Right section")])
+        .properties(title="Precision vs. coverage of the combined score", height=260), width="stretch")
+    st.markdown(
+        f"**Do the two attention measures agree?** Paragraph by paragraph the correlation is "
+        f"{res['corr_similarity_vs_citation']:.2f}, partly because citations name a whole section. Summed to sections, "
+        f"they agree moderately for the vehicle rule (Spearman about 0.4 across 74 sections) and not for PFAS "
+        f"(13 sections, only 19 answer-key chunks), so PFAS similarity results are the least reliable in this project.")
     st.subheader("Definitions")
     st.markdown(
         "- **Substantially revised:** the closest paragraph in the same section of the final rule keeps less than 75% "

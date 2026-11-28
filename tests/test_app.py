@@ -44,3 +44,11 @@ def test_commenters_tab_each_rule(app):
     for rule in app.selectbox(key="cm_rule").options:
         app.selectbox(key="cm_rule").set_value(rule).run()
         assert not app.exception
+
+
+def test_measure_toggle_renders_every_tab(app):
+    for v in app.radio(key="measure").options:
+        app.radio(key="measure").set_value(v).run()
+        assert not app.exception
+        app.selectbox(key="ex_show").set_value("Commented on only").run()
+        assert not app.exception

@@ -48,3 +48,23 @@ def test_comment_chunks_drop_repeats_and_cap():
     c = comment_chunks(text, cap=300_000)
     assert len(c) < 5
     assert len(comment_chunks("y" * 1_000_000, cap=300_000)) <= 300
+
+
+def test_hybrid_rewards_distinctive_peaks():
+    from match import hybrid
+    flat = np.array([[0.50, 0.51, 0.50, 0.49]])
+    peak = np.array([[0.20, 0.90, 0.20, 0.20]])
+    h = hybrid(np.vstack([flat, peak]), np.vstack([flat, peak]))
+    assert h.shape == (2, 4) and h[1].max() > h[0].max()
+    assert h[1].argmax() == 1
+
+
+def test_citation_attention_counts_commenters_per_section_by_type():
+    from match import citation_attention
+    cites = pd.DataFrame({"comment_id": ["c1", "c1", "c2", "c3"], "section": ["s1", "s2", "s1", "s1"]})
+    c = pd.DataFrame({"comment_id": ["c1", "c2", "c3"], "commenter": ["k1", "k1", "k2"],
+                      "ctype": ["regulated_industry", "regulated_industry", "advocacy"], "dup_count": [1, 1, 1]})
+    p = pd.DataFrame({"para_id": ["p1", "p2", "p3"], "section": ["s1", "s1", "s3"]})
+    a = citation_attention(cites, c, p).set_index("para_id")
+    assert a.loc["p1", "cite_attention"] == 2 and a.loc["p2", "cite_regulated_industry"] == 1
+    assert a.loc["p3", "cite_attention"] == 0
