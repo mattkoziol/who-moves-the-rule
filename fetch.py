@@ -1,0 +1,99 @@
+"""Mirror EPA comment records and attachment text from the public Mirrulations S3 bucket.
+
+python3 fetch.py EPA-HQ-OW-2022-0114 EPA-HQ-OAR-2022-0829
+"""
+import io
+import json
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import quote
+
+import docx
+import fitz
+
+BUCKET = "https://mirrulations.s3.amazonaws.com"
+RAW = Path(__file__).parent / "data" / "raw"
+TEXT_EXT = {"pdf", "docx", "txt", "htm", "html"}
+
+
+def curl(url: str) -> bytes:
+    r = subprocess.run(["curl", "-sfgL", "--retry", "3", url], capture_output=True)
+    if r.returncode:
+        raise RuntimeError(f"curl {r.returncode}: {url}")
+    return r.stdout
+
+
+def list_keys(prefix: str) -> list[str]:
+    keys, token = [], ""
+    while True:
+        url = f"{BUCKET}/?list-type=2&prefix={prefix}" + (f"&continuation-token={quote(token, safe='')}" if token else "")
+        xml = curl(url).decode()
+        keys += re.findall(r"<Key>([^<]+)</Key>", xml)
+        m = re.search(r"<NextContinuationToken>([^<]+)<", xml)
+        if not m:
+            return keys
+        token = m.group(1)
+
+
+def extract_text(data: bytes, ext: str) -> str:
+    if ext == "pdf":
+        with fitz.open(stream=data, filetype="pdf") as doc:
+            return "\n".join(page.get_text() for page in doc)
+    if ext == "docx":
+        return "\n".join(p.text for p in docx.Document(io.BytesIO(data)).paragraphs)
+    text = data.decode("utf-8", "replace")
+    return re.sub(r"<[^>]+>", " ", text) if ext in ("htm", "html") else text
+
+
+def attachment_name(key: str) -> tuple[str, str]:
+    """'.../EPA-HQ-OW-2022-0114-0006_attachment_1.pdf' -> ('EPA-HQ-OW-2022-0114-0006_attachment_1', 'pdf')"""
+    stem, ext = key.rsplit("/", 1)[-1].rsplit(".", 1)
+    return stem, ext.lower()
+
+
+def fetch_docket(docket: str, workers: int = 16) -> None:
+    jdir, tdir = RAW / docket / "comments", RAW / docket / "text"
+    jdir.mkdir(parents=True, exist_ok=True)
+    tdir.mkdir(parents=True, exist_ok=True)
+    base = f"raw-data/EPA/{docket}"
+
+    jkeys = [k for k in list_keys(f"{base}/text-{docket}/comments/") if not k.endswith(").json")]
+    todo = [k for k in jkeys if not (jdir / k.rsplit("/", 1)[-1]).exists()]
+
+    def get_json(k):
+        (jdir / k.rsplit("/", 1)[-1]).write_bytes(curl(f"{BUCKET}/{k}"))
+
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(get_json, todo))
+    print(f"{docket}: {len(jkeys)} comment records ({len(todo)} new)")
+
+    akeys = list_keys(f"{base}/binary-{docket}/comments_attachments/")
+    # a .docx and .pdf of the same attachment both exist sometimes; prefer the pdf
+    best = {}
+    for k in akeys:
+        stem, ext = attachment_name(k)
+        if ext in TEXT_EXT and (stem not in best or ext == "pdf"):
+            best[stem] = k
+    todo = [k for s, k in best.items() if not (tdir / f"{s}.txt").exists()]
+    failed = []
+
+    def get_text(k):
+        stem, ext = attachment_name(k)
+        try:
+            (tdir / f"{stem}.txt").write_text(extract_text(curl(f"{BUCKET}/{quote(k)}"), ext))
+        except Exception as e:
+            failed.append((stem, repr(e)[:120]))
+
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(get_text, todo))
+    (RAW / docket / "failed.json").write_text(json.dumps(failed, indent=1))
+    print(f"{docket}: {len(best)} attachments as text ({len(todo)} new, {len(failed)} failed), "
+          f"skipped {len(akeys) - len(best)} non-text or duplicate files")
+
+
+if __name__ == "__main__":
+    for d in sys.argv[1:]:
+        fetch_docket(d)
