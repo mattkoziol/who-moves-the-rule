@@ -40,3 +40,25 @@ def logit_odds_ratios(X: pd.DataFrame, y: np.ndarray, n_boot: int = 500, seed: i
     boots = np.array(boots)
     return pd.DataFrame({"odds_ratio": np.exp(coef), "lo": np.exp(np.quantile(boots, 0.025, axis=0)),
                          "hi": np.exp(np.quantile(boots, 0.975, axis=0))}, index=X.columns)
+
+
+def _mh(y, e, s):
+    num = den = 0.0
+    for k in np.unique(s):
+        m = s == k
+        yk, ek, n = y[m], e[m], m.sum()
+        num += yk[ek].sum() * (~ek).sum() / n
+        den += yk[~ek].sum() * ek.sum() / n
+    return num / den if den else np.nan
+
+
+def mh_risk_ratio(y, exposed, strata, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
+    """Mantel-Haenszel risk ratio across strata, with a bootstrap that resamples within each stratum."""
+    y, e, s = np.asarray(y, float), np.asarray(exposed, bool), np.asarray(strata)
+    rng = np.random.default_rng(seed)
+    groups = [np.where(s == k)[0] for k in np.unique(s)]
+    boots = []
+    for _ in range(n_boot):
+        i = np.concatenate([rng.choice(g, len(g)) for g in groups])
+        boots.append(_mh(y[i], e[i], s[i]))
+    return float(_mh(y, e, s)), float(np.nanquantile(boots, 0.025)), float(np.nanquantile(boots, 0.975))

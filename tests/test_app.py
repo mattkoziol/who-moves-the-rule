@@ -18,7 +18,7 @@ def app(monkeypatch):
 
 def test_overview_metrics(app):
     labels = [m.label for m in app.metric]
-    assert "Proposed paragraphs" in labels and "Risk ratio: commented vs. not" in labels
+    assert "Proposed paragraphs" in labels and any(l.startswith("Risk ratio: commented vs. not") for l in labels)
 
 
 def test_every_rule_filter_renders(app):

@@ -26,3 +26,15 @@ def test_logit_recovers_direction():
     out = logit_odds_ratios(pd.DataFrame({"x": x, "noise": rng.normal(size=600)}), y, n_boot=100, seed=0)
     assert out.loc["x", "odds_ratio"] > 2 and out.loc["x", "lo"] > 1
     assert out.loc["noise", "lo"] < 1 < out.loc["noise", "hi"]
+
+
+def test_mantel_haenszel_removes_confounding_by_rule():
+    from analysis import mh_risk_ratio
+    # stratum A: high baseline, mostly unexposed; stratum B: low baseline, mostly exposed; RR = 1 in both
+    yA = np.array([1] * 6 + [0] * 4 + [1] * 60 + [0] * 40); eA = np.array([True] * 10 + [False] * 100)
+    yB = np.array([1] * 10 + [0] * 90 + [1] * 1 + [0] * 9); eB = np.array([True] * 100 + [False] * 10)
+    y, e = np.concatenate([yA, yB]), np.concatenate([eA, eB])
+    s = np.array(["A"] * 110 + ["B"] * 110)
+    crude = y[e].mean() / y[~e].mean()
+    rr, lo, hi = mh_risk_ratio(y, e, s, n_boot=300, seed=0)
+    assert crude < 0.5 and abs(rr - 1.0) < 1e-9 and lo < 1 < hi

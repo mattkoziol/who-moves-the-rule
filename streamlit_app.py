@@ -1,6 +1,7 @@
 import difflib
 import html
 import json
+import os
 
 import altair as alt
 import numpy as np
@@ -14,18 +15,27 @@ RULE_NAMES = {"pfas": "PFAS drinking water", "vehicles": "Vehicle emissions (MY 
 RULE_KEY = {v: k for k, v in RULE_NAMES.items()}
 TYPE_NAMES = {"regulated_industry": "Regulated industry", "advocacy": "Advocacy groups", "government": "Government",
               "individual": "Individuals", "academic": "Academic", "other": "Other"}
-GROUP_NAMES = {"none": "No comments", "1-2": "1–2 commenters", "3+": "3+ commenters"}
+GROUP_NAMES = {"none": "None", "1-2": "1–2", "3+": "3+"}
 
 
 @st.cache_data
-def load():
+def load(version: float):
     d = "data/app/"
     return (pd.read_parquet(d + "paragraphs.parquet"), pd.read_parquet(d + "comments.parquet"),
             pd.read_parquet(d + "matches.parquet"), pd.read_parquet(d + "citations.parquet"),
             json.load(open(d + "results.json")))
 
 
-paras, comments, matches, cites, res = load()
+paras, comments, matches, cites, res = load(os.path.getmtime("data/app/results.json"))
+
+
+BOTH = "Both rules (rule-adjusted)"
+
+
+def group_rows(r):
+    rows = pd.DataFrame([{"label": GROUP_NAMES[g], **v} for g, v in r["by_group"].items()])
+    rows["label"] = pd.Categorical(rows["label"], list(GROUP_NAMES.values()), ordered=True)
+    return rows.sort_values("label")
 
 
 def pct(x):
@@ -46,7 +56,7 @@ def rate_chart(rows, x, title, x_title=None, height=260):
 
 
 def forest(rows, title):
-    rows = rows.copy()
+    rows = rows[~rows.term.isin(["vehicles rule", "paragraph length (log chars)"])].copy()
     tip = [alt.Tooltip("term:N", title=""), alt.Tooltip("odds_ratio:Q", title="Odds ratio", format=".2f"),
            alt.Tooltip("lo:Q", title="95% CI low", format=".2f"), alt.Tooltip("hi:Q", title="95% CI high", format=".2f")]
     y = alt.Y("term:N", sort=None, title=None, axis=alt.Axis(labelLimit=260))
@@ -97,50 +107,66 @@ with overview:
                 help="Form-letter campaigns and multi-part filings by one organization count once.")
     c[4].metric("People incl. mass campaigns", f"{int(comments.dup_count.sum()):,}")
 
-    scope = st.radio("Rule", ["Both rules", *RULE_NAMES.values()], horizontal=True, key="ov_rule")
-    key = "all" if scope == "Both rules" else RULE_KEY[scope]
-    r = MEAS[key]
-    rows = pd.DataFrame([{"label": GROUP_NAMES[g], **v} for g, v in r["by_group"].items()])
-    rows["label"] = pd.Categorical(rows["label"], list(GROUP_NAMES.values()), ordered=True)
-    rows = rows.sort_values("label")
+    scope = st.radio("Rule", [BOTH, *RULE_NAMES.values()], horizontal=True, key="ov_rule")
+    keys = list(RULE_NAMES) if scope == BOTH else [RULE_KEY[scope]]
+    title = ("Revision rate by how many distinct commenters addressed the paragraph" if measure == "similarity"
+             else "Revision rate by how many distinct commenters cited the section")
+    charts, tables = [], []
+    for k in keys:
+        rows = group_rows(MEAS[k])
+        charts.append(rate_chart(rows, "label", RULE_NAMES[k] if len(keys) > 1 else title,
+                                 x_title="Distinct commenters" if measure == "similarity" else "Commenters citing the section"))
+        tables.append(rows.assign(Rule=RULE_NAMES[k]))
     left, right = st.columns([3, 2])
-    left.altair_chart(rate_chart(rows, "label", "Revision rate by how many distinct commenters addressed the paragraph"
-                                 if measure == "similarity" else "Revision rate by how many distinct commenters cited the section"),
-                      width="stretch")
+    with left:
+        if len(keys) > 1:
+            st.markdown(f"**{title}**")
+        for col, ch in zip(st.columns(len(charts)), charts):
+            col.altair_chart(ch, width="stretch")
     with right:
+        r = MEAS["all" if scope == BOTH else keys[0]]
         if "rr_any_vs_none" in r:
             rr = r["rr_any_vs_none"]
-            st.metric("Risk ratio: commented vs. not", f"{rr['rr']:.2f}×",
-                      help="Revision rate of paragraphs any commenter addressed, divided by the rate for paragraphs no one addressed. 95% bootstrap interval below.")
-            st.caption(f"95% CI {rr['lo']:.2f} to {rr['hi']:.2f}. A ratio of 1 would mean comments made no difference.")
-        base = r["by_group"].get("none")
-        if base:
-            st.metric("Baseline: revised with no comments", pct(base["rate"]))
-        st.dataframe(rows.rename(columns={"label": "Attention", "n": "Paragraphs", "rate": "Revised", "lo": "CI low",
-                                          "hi": "CI high"}), hide_index=True,
+            st.metric("Risk ratio: commented vs. not" + (" (rule-adjusted)" if scope == BOTH else ""), f"{rr['rr']:.2f}×",
+                      help="Revision rate of paragraphs with any attention divided by the rate for paragraphs with none. "
+                           "For both rules together this is a Mantel-Haenszel ratio computed within each rule, because "
+                           "the PFAS rule was revised far more and drew less matched attention; pooling raw rates would "
+                           "mislead (Simpson's paradox).")
+            st.caption(f"95% bootstrap CI {rr['lo']:.2f} to {rr['hi']:.2f}. A ratio of 1 means attention made no difference.")
+        T = pd.concat(tables)[["Rule", "label", "n", "rate", "lo", "hi"]]
+        st.dataframe(T.rename(columns={"label": "Commenters", "n": "Paragraphs", "rate": "Revised", "lo": "CI low",
+                                       "hi": "CI high"}), hide_index=True,
                      column_config={k: st.column_config.NumberColumn(format="percent") for k in ["Revised", "CI low", "CI high"]})
 
 with who:
     st.subheader("Revision rate when each type of commenter addressed a paragraph")
-    scope = st.radio("Rule", ["Both rules", *RULE_NAMES.values()], horizontal=True, key="who_rule")
-    key = "all" if scope == "Both rules" else RULE_KEY[scope]
-    r = MEAS[key]
-    rows = pd.DataFrame([{"label": TYPE_NAMES[t], **r[f"rate_if_{t}"]}
-                         for t in ["regulated_industry", "advocacy", "government", "individual"] if f"rate_if_{t}" in r])
-    if len(rows):
-        st.altair_chart(rate_chart(rows, "label", "Share revised among paragraphs each type commented on"),
-                        width="stretch")
+    scope = st.radio("Rule", [BOTH, *RULE_NAMES.values()], horizontal=True, key="who_rule")
+    r = MEAS["all" if scope == BOTH else RULE_KEY[scope]]
+    types = ["regulated_industry", "advocacy", "government", "individual"]
+    rows = pd.DataFrame([{"label": TYPE_NAMES[t], **r[f"rate_if_{t}"]} for t in types if f"rate_if_{t}" in r])
+    if rows.empty:
+        st.info("Too few paragraphs per commenter type for this rule and measure.")
+    else:
+        if scope != BOTH:
+            st.altair_chart(rate_chart(rows, "label", "Share revised among paragraphs each type addressed"),
+                            width="stretch")
+        else:
+            st.caption("Both rules: risk ratios are computed within each rule and combined (Mantel-Haenszel).")
         st.dataframe(rows.rename(columns={"label": "Commenter type", "n": "Paragraphs", "rate": "Revised",
-                                          "rate_without": "Revised when this type did not comment"})[
-                         ["Commenter type", "Paragraphs", "Revised", "Revised when this type did not comment"]],
-                     hide_index=True, column_config={k: st.column_config.NumberColumn(format="percent")
-                                                     for k in ["Revised", "Revised when this type did not comment"]})
+                                          "rate_without": "Revised when this type did not",
+                                          "rr": "Risk ratio", "rr_lo": "CI low", "rr_hi": "CI high"})[
+                         ["Commenter type", "Paragraphs"] + ([] if scope == BOTH else ["Revised", "Revised when this type did not"])
+                         + ["Risk ratio", "CI low", "CI high"]],
+                     hide_index=True, column_config={
+                         **{k: st.column_config.NumberColumn(format="percent") for k in ["Revised", "Revised when this type did not"]},
+                         **{k: st.column_config.NumberColumn(format="%.2f") for k in ["Risk ratio", "CI low", "CI high"]}})
     st.subheader("Holding the rule and paragraph length fixed")
     a, b = st.columns(2)
     a.altair_chart(forest(pd.DataFrame(MEAS["logit_by_type"]), "By commenter type"), width="stretch")
     b.altair_chart(forest(pd.DataFrame(res["logit_volume_vs_substance"]), "Volume vs. substance (text similarity)"),
                    width="stretch")
-    st.caption("Logistic regressions on all proposed paragraphs (outcome: substantially revised). Attention terms are "
+    st.caption("Logistic regressions on all proposed paragraphs (outcome: substantially revised), controlling for which "
+               "rule and for paragraph length (not shown). Attention terms are "
                "log(1 + number of distinct commenters), so an odds ratio is the change for each roughly 2.7-fold "
                "increase. Bars are 95% bootstrap intervals (1,000 resamples).")
 
@@ -248,15 +274,16 @@ with method:
     st.altair_chart(alt.Chart(curve).mark_line(strokeWidth=2, point=True).encode(
         x=alt.X("coverage:Q", title="Share of answer-key chunks kept (most confident first)", axis=alt.Axis(format=".0%")),
         y=alt.Y("precision:Q", title="Right section", axis=alt.Axis(format=".0%"), scale=alt.Scale(domain=[0, 1])),
-        color=alt.Color("rule:N", title=None, scale=alt.Scale(range=[BLUE, "#e07b39"]), legend=alt.Legend(orient="top")),
+        color=alt.Color("rule:N", title=None, scale=alt.Scale(range=[BLUE, "#e07b39"])),
         tooltip=[alt.Tooltip("rule:N", title="Rule"), alt.Tooltip("coverage:Q", format=".0%", title="Kept"),
                  alt.Tooltip("precision:Q", format=".0%", title="Right section")])
-        .properties(title="Precision vs. coverage of the combined score", height=260), width="stretch")
+        .properties(title="Precision vs. coverage of the combined score", height=300, width=700))
     st.markdown(
         f"**Do the two attention measures agree?** Paragraph by paragraph the correlation is "
-        f"{res['corr_similarity_vs_citation']:.2f}, partly because citations name a whole section. Summed to sections, "
-        f"they agree moderately for the vehicle rule (Spearman about 0.4 across 74 sections) and not for PFAS "
-        f"(13 sections, only 19 answer-key chunks), so PFAS similarity results are the least reliable in this project.")
+        f"{res['corr_similarity_vs_citation']:.2f}, partly because citations name a whole section. Summed to sections "
+        f"(Spearman rank correlation): " + "; ".join(f"{RULE_NAMES[k]} {v['spearman']:.2f} across {v['n_sections']} sections"
+                                                 for k, v in res["section_agreement"].items()) +
+        ". With only 19 answer-key chunks, the PFAS similarity results are the least reliable in this project.")
     st.subheader("Definitions")
     st.markdown(
         "- **Substantially revised:** the closest paragraph in the same section of the final rule keeps less than 75% "

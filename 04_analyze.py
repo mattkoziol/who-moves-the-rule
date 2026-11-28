@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analysis import attention_group, bootstrap_rate, logit_odds_ratios, risk_ratio
+from analysis import attention_group, bootstrap_rate, logit_odds_ratios, mh_risk_ratio, risk_ratio
 from config import RULES
 from match import attention, citation_attention
 
@@ -45,11 +45,14 @@ for measure, (gcol, prefix) in MEASURES.items():
         r["by_group"] = {grp: {"n": int(len(s)), **ci(s.revised)} for grp, s in g.groupby(gcol)}
         any_ = g[gcol] != "none"
         if any_.any() and (~any_).any():
-            r["rr_any_vs_none"] = dict(zip(["rr", "lo", "hi"], risk_ratio(g.revised, any_)))
+            rr = mh_risk_ratio(g.revised, any_, g.rule) if key == "all" else risk_ratio(g.revised, any_)
+            r["rr_any_vs_none"] = dict(zip(["rr", "lo", "hi"], rr))
         for t in TYPES4:
             hit = g[f"{prefix}{t}"] > 0
             if hit.sum() >= 5 and (~hit).any():
-                r[f"rate_if_{t}"] = {"n": int(hit.sum()), **ci(g.revised[hit]), "rate_without": float(g.revised[~hit].mean())}
+                rr = mh_risk_ratio(g.revised, hit, g.rule) if key == "all" else risk_ratio(g.revised, hit)
+                r[f"rate_if_{t}"] = {"n": int(hit.sum()), **ci(g.revised[hit]), "rate_without": float(g.revised[~hit].mean()),
+                                     "rr": rr[0], "rr_lo": rr[1], "rr_hi": rr[2]}
         out[key] = r
     X = pd.DataFrame({f"{t.replace('_', ' ')} (log1p commenters)": np.log1p(df[f"{prefix}{t}"]) for t in TYPES4})
     X = X.loc[:, X.std() > 0]
@@ -68,6 +71,15 @@ V = pd.DataFrame({
 res["logit_volume_vs_substance"] = logit_odds_ratios(V, df.revised.values, n_boot=1000).round(3).reset_index(
     names="term").to_dict("records")
 res["corr_similarity_vs_citation"] = round(float(np.corrcoef(df.attention, df.cite_attention)[0, 1]), 3)
+sim_sec = (matches.merge(paras[["para_id", "section"]], on="para_id").merge(comments[["comment_id", "commenter"]], on="comment_id")
+           .drop_duplicates(["rule", "section", "commenter"]).groupby(["rule", "section"]).size())
+cite_sec = (cites.merge(comments[["comment_id", "commenter"]], on="comment_id")
+            .drop_duplicates(["rule", "section", "commenter"]).groupby(["rule", "section"]).size())
+res["section_agreement"] = {}
+for k in RULES:
+    idx = pd.MultiIndex.from_product([[k], paras.loc[paras.rule == k, "section"].unique()])
+    a_, b_ = sim_sec.reindex(idx, fill_value=0), cite_sec.reindex(idx, fill_value=0)
+    res["section_agreement"][k] = {"n_sections": len(idx), "spearman": round(float(a_.corr(b_, method="spearman")), 3)}
 res["match_eval"] = json.loads(Path("data/match_eval.json").read_text())
 Path("data/results.json").write_text(json.dumps(res, indent=1))
 
