@@ -4,4 +4,7 @@ __pycache__/
 .pytest_cache/
 *.pyc
 ~$*
-data/raw/
+data/*
+!data/app/
+!data/llm_cache.jsonl
+!data/match_eval.json
