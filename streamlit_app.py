@@ -4,18 +4,42 @@ import json
 import os
 
 import altair as alt
-import numpy as np
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="Who Moves the Rule?", page_icon="⚖️", layout="wide")
 
-BLUE, GRAY = "#2a78d6", "#8a8f98"
-RULE_NAMES = {"pfas": "PFAS drinking water", "vehicles": "Vehicle emissions (MY 2027+)"}
-RULE_KEY = {v: k for k, v in RULE_NAMES.items()}
-TYPE_NAMES = {"regulated_industry": "Regulated industry", "advocacy": "Advocacy groups", "government": "Government",
-              "individual": "Individuals", "academic": "Academic", "other": "Other"}
-GROUP_NAMES = {"none": "None", "1-2": "1–2", "3+": "3+"}
+INK, BLUE, GRID, MUTED = "#1b2430", "#2a78d6", "#e6e9ee", "#5b6675"
+BODY_FONT, HEAD_FONT = "Public Sans", "Source Serif 4"
+RULES = {"pfas": "PFAS in drinking water", "vehicles": "Car and truck emissions"}
+RULE_LONG = {"pfas": "PFAS National Primary Drinking Water Regulation (proposed March 2023, final April 2024)",
+             "vehicles": "Multi-Pollutant Emissions Standards for Model Year 2027+ Light- and Medium-Duty Vehicles "
+                         "(proposed May 2023, final April 2024)"}
+RULE_KEY = {v: k for k, v in RULES.items()}
+TYPES = {"regulated_industry": "Industry and utilities", "government": "Government agencies",
+         "advocacy": "Advocacy groups", "individual": "Individuals", "academic": "Researchers", "other": "Other"}
+MEASURES = {"Named the section": "citation", "Text match": "similarity"}
+MEASURE_HELP = {
+    "citation": "A commenter counts for a paragraph when their comment cites its section number (for example "
+                "“§ 141.61”). Exact, but only technical comments do this.",
+    "similarity": "A commenter counts for a paragraph when a passage of their comment closely matches its wording. "
+                  "Covers far more comments, but some matches are wrong (see How it works).",
+}
+GROUPS = {"none": "None", "1-2": "1–2", "3+": "3 or more"}
+
+st.html("""<style>
+h1, h2, h3, h4 {font-family: 'Source Serif 4', Georgia, serif !important; letter-spacing: -0.005em;}
+h1 {font-size: 2.6rem !important; font-weight: 600 !important;}
+.redline {font-family: 'Source Serif 4', Georgia, serif; font-size: 1.06rem; line-height: 1.75; max-width: 78ch;
+          border-left: 3px solid #1b2430; padding: .15rem 0 .15rem 1.1rem; margin: .4rem 0 .6rem 0;}
+.redline del {background: #fbe7e5; color: #8c1d18; text-decoration: line-through; text-decoration-thickness: 1px;}
+.redline ins {background: #e2f1e6; color: #14532d; text-decoration: none; border-bottom: 1px solid #1e6b3a;}
+.redline-meta {color: #5b6675; font-size: .9rem; margin: 0;}
+.finding {font-size: 1.12rem; line-height: 1.6; max-width: 72ch; margin: 0 0 .9rem 0;}
+.finding b {font-weight: 600;}
+.quiet {color: #5b6675; font-size: .92rem; max-width: 80ch;}
+.key {display: inline-block; padding: 0 .35rem; border-radius: 3px; font-size: .85rem;}
+</style>""")
 
 
 @st.cache_data
@@ -29,295 +53,381 @@ def load(version: float):
 paras, comments, matches, cites, res = load(os.path.getmtime("data/app/results.json"))
 
 
-BOTH = "Both rules (rule-adjusted)"
+def styled(chart):
+    return (chart.configure(font=BODY_FONT)
+            .configure_axis(labelColor=MUTED, titleColor=MUTED, gridColor=GRID, domainColor=GRID, tickColor=GRID,
+                            labelFontSize=12, titleFontSize=12, titleFontWeight=500)
+            .configure_title(font=HEAD_FONT, fontSize=16, fontWeight=600, color=INK, anchor="start", offset=10)
+            .configure_header(labelFont=HEAD_FONT, labelFontSize=15, labelColor=INK, labelFontWeight=600,
+                              labelAnchor="start")
+            .configure_view(stroke=None))
 
 
-def group_rows(r):
-    rows = pd.DataFrame([{"label": GROUP_NAMES[g], **v} for g, v in r["by_group"].items()])
-    rows["label"] = pd.Categorical(rows["label"], list(GROUP_NAMES.values()), ordered=True)
-    return rows.sort_values("label")
+def times(x: float) -> str:
+    return f"{x:.2f}×"
 
 
-def pct(x):
-    return f"{x:.0%}"
+def verdict(lo: float, hi: float, more="more often", less="less often") -> str:
+    if lo > 1:
+        return more
+    if hi < 1:
+        return less
+    return "no clear difference"
 
 
-def rate_chart(rows, x, title, x_title=None, height=260):
-    """Bars with 95% bootstrap intervals; rows need columns label, rate, lo, hi, n."""
-    base = alt.Chart(rows).encode(x=alt.X(f"{x}:N", sort=None, title=x_title, axis=alt.Axis(labelAngle=0, labelLimit=200)))
-    tip = [alt.Tooltip(f"{x}:N", title=""), alt.Tooltip("rate:Q", title="Revised", format=".0%"),
-           alt.Tooltip("lo:Q", title="95% CI low", format=".0%"), alt.Tooltip("hi:Q", title="95% CI high", format=".0%"),
-           alt.Tooltip("n:Q", title="Paragraphs", format=",")]
-    bars = base.mark_bar(color=BLUE, cornerRadiusEnd=4, width={"band": 0.6}).encode(
-        y=alt.Y("rate:Q", title="Substantially revised", axis=alt.Axis(format=".0%"), scale=alt.Scale(domain=[0, 1])),
-        tooltip=tip)
-    err = base.mark_rule(color="#1d2733", strokeWidth=2).encode(y="lo:Q", y2="hi:Q", tooltip=tip)
-    return (bars + err).properties(title=title, height=height)
-
-
-def forest(rows, title):
-    rows = rows[~rows.term.isin(["vehicles rule", "paragraph length (log chars)"])].copy()
-    tip = [alt.Tooltip("term:N", title=""), alt.Tooltip("odds_ratio:Q", title="Odds ratio", format=".2f"),
-           alt.Tooltip("lo:Q", title="95% CI low", format=".2f"), alt.Tooltip("hi:Q", title="95% CI high", format=".2f")]
-    y = alt.Y("term:N", sort=None, title=None, axis=alt.Axis(labelLimit=260))
-    x = alt.X("odds_ratio:Q", title="Odds ratio (log scale; 1 = no effect)", scale=alt.Scale(type="log"))
-    base = alt.Chart(rows)
-    ci = base.mark_rule(color=BLUE, strokeWidth=2).encode(y=y, x="lo:Q", x2="hi:Q", tooltip=tip)
-    pt = base.mark_circle(color=BLUE, size=90, opacity=1).encode(y=y, x=x, tooltip=tip)
-    one = alt.Chart(pd.DataFrame({"x": [1]})).mark_rule(color=GRAY, strokeDash=[4, 4]).encode(x="x:Q")
-    return (one + ci + pt).properties(title=title, height=40 * len(rows) + 40)
-
-
-def word_diff(a: str, b: str) -> str:
-    aw, bw = a.split(), b.split()
-    out = []
+def redline_html(a: str, b: str) -> str:
+    if not b:
+        return f"<div class='redline'><del>{html.escape(a)}</del></div>"
+    aw, bw, out = a.split(), b.split(), []
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, aw, bw, autojunk=False).get_opcodes():
         if op in ("replace", "delete"):
-            out.append(f"<del style='background:#f6d5d5;color:#7a1f1f'>{html.escape(' '.join(aw[i1:i2]))}</del>")
+            out.append(f"<del>{html.escape(' '.join(aw[i1:i2]))}</del>")
         if op in ("replace", "insert"):
-            out.append(f"<ins style='background:#d3ecd9;color:#1d5a2c;text-decoration:none'>{html.escape(' '.join(bw[j1:j2]))}</ins>")
+            out.append(f"<ins>{html.escape(' '.join(bw[j1:j2]))}</ins>")
         if op == "equal":
             out.append(html.escape(" ".join(aw[i1:i2])))
-    return " ".join(out)
+    return "<div class='redline'>" + " ".join(out) + "</div>"
 
 
-st.title("Who Moves the Rule?")
-st.caption("Do the paragraphs of a proposed EPA rule that draw more public comment get rewritten more often "
-           "before the rule is final, and does it matter who commented? Two major EPA rules whose comment periods "
-           "ran in 2023 and that were finalized in 2024.")
+def legend_line() -> str:
+    return ("<p class='redline-meta'><span class='key' style='background:#fbe7e5;color:#8c1d18'><s>struck</s></span> "
+            "removed from the proposal &nbsp; <span class='key' style='background:#e2f1e6;color:#14532d'>green</span> "
+            "added in the final rule</p>")
 
-MEASURE_LABELS = {"Text similarity": "similarity", "Explicit section citations": "citation"}
-measure = MEASURE_LABELS[st.radio(
-    "Attention measure", list(MEASURE_LABELS), horizontal=True, key="measure",
-    help="Text similarity: comment passages matched to the paragraph they most resemble (broad, noisy). "
-         "Explicit citations: commenters who cited the paragraph's section number (exact, sparse).")]
-MEAS = res["measures"][measure]
 
-overview, who, explorer, commenters, method = st.tabs(
-    ["Overview", "Who commented", "Paragraph explorer", "Commenters", "Method and limits"])
+def rate_chart(rows: pd.DataFrame, title: str, x_title: str):
+    base = alt.Chart(rows).encode(x=alt.X("label:N", sort=list(GROUPS.values()), title=x_title,
+                                          axis=alt.Axis(labelAngle=0)))
+    tip = [alt.Tooltip("label:N", title="Commenters"), alt.Tooltip("rate:Q", title="Rewritten", format=".0%"),
+           alt.Tooltip("lo:Q", title="Range low", format=".0%"), alt.Tooltip("hi:Q", title="Range high", format=".0%"),
+           alt.Tooltip("n:Q", title="Paragraphs", format=",")]
+    bars = base.mark_bar(color=BLUE, cornerRadiusTopLeft=4, cornerRadiusTopRight=4, width={"band": 0.55}).encode(
+        y=alt.Y("rate:Q", title="Share rewritten", axis=alt.Axis(format=".0%", tickCount=5),
+                scale=alt.Scale(domain=[0, 1])), tooltip=tip)
+    err = base.mark_rule(color=INK, strokeWidth=1.5).encode(y="lo:Q", y2="hi:Q", tooltip=tip)
+    return styled((bars + err).properties(title=title, height=250))
 
-with overview:
-    allr = MEAS["all"]
-    c = st.columns(5)
-    c[0].metric("Proposed paragraphs", f"{allr['n']:,}")
-    c[1].metric("Substantially revised", pct(allr["revision_rate"]["rate"]),
-                help="The best-matching paragraph in the final rule keeps less than 75% of the proposed text, or the paragraph was removed.")
-    c[2].metric("Comment submissions", f"{len(comments):,}")
-    c[3].metric("Distinct commenters", f"{comments.commenter.nunique():,}",
-                help="Form-letter campaigns and multi-part filings by one organization count once.")
-    c[4].metric("People incl. mass campaigns", f"{int(comments.dup_count.sum()):,}")
 
-    scope = st.radio("Rule", [BOTH, *RULE_NAMES.values()], horizontal=True, key="ov_rule")
-    keys = list(RULE_NAMES) if scope == BOTH else [RULE_KEY[scope]]
-    title = ("Revision rate by how many distinct commenters addressed the paragraph" if measure == "similarity"
-             else "Revision rate by how many distinct commenters cited the section")
-    charts, tables = [], []
-    for k in keys:
-        rows = group_rows(MEAS[k])
-        charts.append(rate_chart(rows, "label", RULE_NAMES[k] if len(keys) > 1 else title,
-                                 x_title="Distinct commenters" if measure == "similarity" else "Commenters citing the section"))
-        tables.append(rows.assign(Rule=RULE_NAMES[k]))
-    left, right = st.columns([3, 2])
-    with left:
-        if len(keys) > 1:
-            st.markdown(f"**{title}**")
-        for col, ch in zip(st.columns(len(charts)), charts):
-            col.altair_chart(ch, width="stretch")
-    with right:
-        r = MEAS["all" if scope == BOTH else keys[0]]
-        if "rr_any_vs_none" in r:
-            rr = r["rr_any_vs_none"]
-            st.metric("Risk ratio: commented vs. not" + (" (rule-adjusted)" if scope == BOTH else ""), f"{rr['rr']:.2f}×",
-                      help="Revision rate of paragraphs with any attention divided by the rate for paragraphs with none. "
-                           "For both rules together this is a Mantel-Haenszel ratio computed within each rule, because "
-                           "the PFAS rule was revised far more and drew less matched attention; pooling raw rates would "
-                           "mislead (Simpson's paradox).")
-            st.caption(f"95% bootstrap CI {rr['lo']:.2f} to {rr['hi']:.2f}. A ratio of 1 means attention made no difference.")
-        else:
-            st.info("Too few paragraphs without attention under this measure to compare (at least 5 on each side are needed).")
-        T = pd.concat(tables)[["Rule", "label", "n", "rate", "lo", "hi"]]
-        st.dataframe(T.rename(columns={"label": "Commenters", "n": "Paragraphs", "rate": "Revised", "lo": "CI low",
-                                       "hi": "CI high"}), hide_index=True,
-                     column_config={k: st.column_config.NumberColumn(format="percent") for k in ["Revised", "CI low", "CI high"]})
+def dot_chart(rows: pd.DataFrame, x_title: str):
+    """Ratio with 95% range per row, one panel per rule; rows need label, panel, rr, lo, hi, n."""
+    lo_x, hi_x = 0.2, 5
+    rows = rows.assign(lo_c=rows.lo.clip(lo_x, hi_x), hi_c=rows.hi.clip(lo_x, hi_x), rr_c=rows.rr.clip(lo_x, hi_x))
+    tip = [alt.Tooltip("label:N", title="Group"), alt.Tooltip("panel:N", title="Rule"),
+           alt.Tooltip("rr:Q", title="Ratio", format=".2f"), alt.Tooltip("lo:Q", title="Range low", format=".2f"),
+           alt.Tooltip("hi:Q", title="Range high", format=".2f"), alt.Tooltip("n:Q", title="Paragraphs", format=",")]
+    x = alt.X("rr_c:Q", title=x_title, scale=alt.Scale(type="log", domain=[lo_x, hi_x]),
+              axis=alt.Axis(values=[0.25, 0.5, 1, 2, 4], format=".2~f"))
+    y = alt.Y("label:N", title=None, sort=list(TYPES.values()), axis=alt.Axis(labelLimit=200, labelColor=INK))
+    one = alt.Chart().mark_rule(color=MUTED, strokeDash=[4, 4]).encode(x=alt.datum(1))
+    ci = alt.Chart().mark_rule(color=BLUE, strokeWidth=2.5).encode(y=y, x="lo_c:Q", x2="hi_c:Q", tooltip=tip)
+    pt = alt.Chart().mark_circle(color=BLUE, size=110, opacity=1, stroke="white", strokeWidth=1.5).encode(
+        y=y, x=x, tooltip=tip)
+    return styled(alt.layer(one, ci, pt, data=rows).properties(width=300, height=40 * rows.label.nunique() + 10)
+                  .facet(column=alt.Column("panel:N", title=None, sort=list(rows.panel.unique()))))
+
+
+def section_name(no: str) -> str:
+    return f"§ {no} (a new section, not yet numbered in the proposal)" if "XX" in no else f"§ {no}"
+
+
+def group_rows(r: dict) -> pd.DataFrame:
+    return pd.DataFrame([{"label": GROUPS[g], **v} for g, v in r["by_group"].items()])
+
+
+def measure_picker(key: str) -> str:
+    m = MEASURES[st.radio("Count a commenter for a paragraph when they", list(MEASURES), horizontal=True, key=key)]
+    st.markdown(f"<p class='quiet'>{MEASURE_HELP[m]}</p>", unsafe_allow_html=True)
+    return m
+
+
+st.title("Who moves the rule?")
+st.markdown("<p class='finding' style='color:#5b6675'>When the EPA turns a proposed rule into a final one, do the "
+            "parts the public commented on get rewritten more often? And does it matter who commented? This "
+            "dashboard answers that for two major EPA rules whose public comment periods ran in 2023.</p>",
+            unsafe_allow_html=True)
+
+start, matter, who, read, how = st.tabs(["Start here", "Did comments matter?", "Who commented",
+                                          "Read the changes", "How it works"])
+
+with start:
+    sim, cit = res["measures"]["similarity"], res["measures"]["citation"]
+    p_rate, v_rate = sim["pfas"]["revision_rate"]["rate"], sim["vehicles"]["revision_rate"]["rate"]
+    rr = sim["all"]["rr_any_vs_none"]
+    by_type = [(t, cit["all"][f"rate_if_{t}"]) for t in ["regulated_industry", "government", "advocacy", "individual"]
+               if f"rate_if_{t}" in cit["all"]]
+    clear = [(t, v) for t, v in by_type if verdict(v["rr_lo"], v["rr_hi"]) != "no clear difference"]
+
+    st.subheader("What we found")
+    st.markdown(
+        f"<p class='finding'>The EPA rewrote <b>{p_rate:.0%}</b> of the PFAS rule's proposed paragraphs and tables, "
+        f"but only <b>{v_rate:.0%}</b> of the vehicle rule's.</p>", unsafe_allow_html=True)
+    st.markdown(
+        f"<p class='finding'>Within each rule, paragraphs whose wording matched what commenters wrote were rewritten "
+        f"<b>{times(rr['rr'])}</b> as often as paragraphs no one addressed (95% range {rr['lo']:.2f} to {rr['hi']:.2f}): "
+        f"<b>{verdict(rr['lo'], rr['hi'])}</b>. More public attention did not reliably mean more change.</p>",
+        unsafe_allow_html=True)
+    if clear:
+        parts = [f"sections cited by <b>{TYPES[t].lower()}</b> were rewritten {verdict(v['rr_lo'], v['rr_hi'])} "
+                 f"({times(v['rr'])}, range {v['rr_lo']:.2f} to {v['rr_hi']:.2f})" for t, v in clear]
+        others = [TYPES[t].lower() for t, v in by_type if (t, v) not in clear]
+        st.markdown(
+            "<p class='finding'>Looking only at comments that cite a specific section, " + "; ".join(parts) +
+            (f". For {', '.join(others)}, there was no clear difference." if others else ".") + "</p>",
+            unsafe_allow_html=True)
+    st.markdown("<p class='quiet'>These are patterns in two rules, not proof that comments caused or prevented "
+                "changes. Contested sections attract comments and also change for other reasons.</p>",
+                unsafe_allow_html=True)
+
+    c = st.columns(4)
+    c[0].metric("Paragraphs compared", f"{res['n_paragraphs']:,}",
+                help="Every paragraph and table of the two proposed rules, compared with the final rules.")
+    c[1].metric("Rewritten", f"{sim['all']['revision_rate']['rate']:.0%}",
+                help="Less than 75% of the proposed wording survives anywhere in the final rule.")
+    c[2].metric("Distinct commenters", f"{comments.commenter.nunique():,}",
+                help="Identical form letters count once; multi-part filings by one organization count once.")
+    c[3].metric("People who commented", f"{int(comments.dup_count.sum()):,}",
+                help="Counts every signer of a mass comment campaign.")
+
+    st.subheader("What “rewritten” looks like")
+    ex = paras[(paras.rule == "pfas") & paras.revised & paras.best_final_text.ne("") & paras.n_chars.between(150, 700)
+               & paras.best_ratio.between(0.3, 0.72) & ~paras.text.str.startswith("[Table]")]
+    ex = ex.sort_values(["cite_attention", "attention"], ascending=False).iloc[0]
+    st.markdown(f"<p class='redline-meta'>PFAS rule, {section_name(ex.section)}. Proposed in 2023, final in 2024. "
+                f"Kept {ex.best_ratio:.0%} of its wording, so it counts as rewritten.</p>"
+                + legend_line() + redline_html(ex.text, ex.best_final_text), unsafe_allow_html=True)
+    st.markdown("<p class='quiet'>Every proposed paragraph and table in both rules was compared like this. Open "
+                "<b>Read the changes</b> to see any of them, and who commented on it.</p>", unsafe_allow_html=True)
+
+with matter:
+    st.subheader("Were paragraphs with more commenters rewritten more often?")
+    m = measure_picker("att_measure")
+    R = res["measures"][m]
+    cols = st.columns(2, gap="large")
+    for col, k in zip(cols, RULES):
+        r = R[k]
+        with col:
+            st.altair_chart(rate_chart(group_rows(r), RULES[k], "Distinct commenters on the paragraph"),
+                            width="stretch")
+            if "rr_any_vs_none" in r:
+                v = r["rr_any_vs_none"]
+                st.markdown(f"<p class='quiet'>With any commenters vs none: rewritten {times(v['rr'])} as often "
+                            f"(95% range {v['lo']:.2f} to {v['hi']:.2f}), {verdict(v['lo'], v['hi'])}.</p>",
+                            unsafe_allow_html=True)
+            else:
+                st.markdown("<p class='quiet'>Almost every paragraph here had commenters under this count, so "
+                            "there is no “none” group to compare against.</p>", unsafe_allow_html=True)
+    v = R["all"].get("rr_any_vs_none")
+    if v:
+        st.markdown(f"<p class='finding'>Both rules together, comparing within each rule: paragraphs with commenters "
+                    f"were rewritten <b>{times(v['rr'])}</b> as often as those without (95% range {v['lo']:.2f} to "
+                    f"{v['hi']:.2f}), <b>{verdict(v['lo'], v['hi'])}</b>.</p>", unsafe_allow_html=True)
+    st.markdown("<p class='quiet'>Bars show the share rewritten; the black lines show the 95% range from "
+                "resampling, so overlapping ranges mean the difference could be chance. The two rules are never "
+                "pooled directly: the PFAS rule changed far more overall, which would distort a combined bar.</p>",
+                unsafe_allow_html=True)
+    with st.expander("See the numbers"):
+        T = pd.concat([group_rows(R[k]).assign(Rule=RULES[k]) for k in RULES])
+        st.dataframe(T[["Rule", "label", "n", "rate", "lo", "hi"]], hide_index=True, column_config={
+            "label": "Commenters", "n": "Paragraphs", "rate": st.column_config.NumberColumn("Rewritten", format="percent"),
+            "lo": st.column_config.NumberColumn("Range low", format="percent"),
+            "hi": st.column_config.NumberColumn("Range high", format="percent")})
 
 with who:
-    st.subheader("Revision rate when each type of commenter addressed a paragraph")
-    scope = st.radio("Rule", [BOTH, *RULE_NAMES.values()], horizontal=True, key="who_rule")
-    r = MEAS["all" if scope == BOTH else RULE_KEY[scope]]
-    types = ["regulated_industry", "advocacy", "government", "individual"]
-    rows = pd.DataFrame([{"label": TYPE_NAMES[t], **r[f"rate_if_{t}"]} for t in types if f"rate_if_{t}" in r])
-    if rows.empty:
-        st.info("Too few paragraphs per commenter type for this rule and measure.")
-    else:
-        if scope != BOTH:
-            st.altair_chart(rate_chart(rows, "label", "Share revised among paragraphs each type addressed"),
-                            width="stretch")
-        else:
-            st.caption("Both rules: risk ratios are computed within each rule and combined (Mantel-Haenszel).")
-        st.dataframe(rows.rename(columns={"label": "Commenter type", "n": "Paragraphs", "rate": "Revised",
-                                          "rate_without": "Revised when this type did not",
-                                          "rr": "Risk ratio", "rr_lo": "CI low", "rr_hi": "CI high"})[
-                         ["Commenter type", "Paragraphs"] + ([] if scope == BOTH else ["Revised", "Revised when this type did not"])
-                         + ["Risk ratio", "CI low", "CI high"]],
-                     hide_index=True, column_config={
-                         **{k: st.column_config.NumberColumn(format="percent") for k in ["Revised", "Revised when this type did not"]},
-                         **{k: st.column_config.NumberColumn(format="%.2f") for k in ["Risk ratio", "CI low", "CI high"]}})
-    st.subheader("Holding the rule and paragraph length fixed")
-    a, b = st.columns(2)
-    a.altair_chart(forest(pd.DataFrame(MEAS["logit_by_type"]), "By commenter type"), width="stretch")
-    b.altair_chart(forest(pd.DataFrame(res["logit_volume_vs_substance"]), "Volume vs. substance (text similarity)"),
-                   width="stretch")
-    st.caption("Logistic regressions on all proposed paragraphs (outcome: substantially revised), controlling for which "
-               "rule and for paragraph length (not shown). Attention terms are "
-               "log(1 + number of distinct commenters), so an odds ratio is the change for each roughly 2.7-fold "
-               "increase. Bars are 95% bootstrap intervals (1,000 resamples).")
+    st.subheader("Who took part")
+    cols = st.columns(2, gap="large")
+    for col, k in zip(cols, RULES):
+        C = comments[comments.rule == k].drop_duplicates("commenter")
+        counts = C.ctype.map(TYPES).value_counts().rename_axis("type").reset_index(name="n")
+        chart = alt.Chart(counts).mark_bar(color=BLUE, cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
+            y=alt.Y("type:N", sort="-x", title=None, axis=alt.Axis(labelColor=INK, labelOverlap=False, labelLimit=200)),
+            x=alt.X("n:Q", title="Distinct commenters",
+                    axis=alt.Axis(tickCount=4, labelExpr="format(datum.value, ',')")),
+            tooltip=[alt.Tooltip("type:N", title="Group"), alt.Tooltip("n:Q", title="Commenters", format=",")])
+        text = chart.mark_text(align="left", dx=4, color=MUTED, font=BODY_FONT).encode(text=alt.Text("n:Q", format=","))
+        col.altair_chart(styled((chart + text).properties(title=RULES[k], height={"step": 30})),
+                         width="stretch")
+    st.markdown("<p class='quiet'>Most commenters are individuals, but organizations write most of the detailed, "
+                "technical comments that name specific sections.</p>",
+                unsafe_allow_html=True)
 
-with explorer:
-    c1, c2, c3 = st.columns([2, 2, 3])
-    rule = RULE_KEY[c1.selectbox("Rule", list(RULE_KEY), key="ex_rule")]
-    show = c2.selectbox("Show", ["All paragraphs", "Revised only", "Unchanged only", "Commented on only"], key="ex_show")
-    q = c3.text_input("Search the proposed text", key="ex_q")
+    st.subheader("Did it matter who weighed in?")
+    m = measure_picker("who_measure")
+    R = res["measures"][m]
+    rows = []
+    for panel, key in [*((RULES[k], k) for k in RULES), ("Both rules, within-rule comparison", "all")]:
+        for t in ["regulated_industry", "government", "advocacy", "individual"]:
+            v = R[key].get(f"rate_if_{t}")
+            if v:
+                rows.append({"label": TYPES[t], "panel": panel, "rr": v["rr"], "lo": v["rr_lo"], "hi": v["rr_hi"],
+                             "n": v["n"]})
+    if rows:
+        st.altair_chart(dot_chart(pd.DataFrame(rows), "Rewritten how many times as often"), width="content")
+        st.markdown("<p class='quiet'>Each dot compares paragraphs a group weighed in on with paragraphs it did not. "
+                    "Right of the dashed line means rewritten more often; left means less often. If the blue range "
+                    "crosses the line, there is no clear difference. Groups with fewer than 5 paragraphs on either "
+                    "side are left out.</p>", unsafe_allow_html=True)
+
+    with st.expander("Largest mass comment campaigns"):
+        camp = comments[comments.is_campaign].sort_values("dup_count", ascending=False)
+        st.dataframe(camp[["rule", "submitter", "dup_count"]].head(15).assign(rule=lambda d: d.rule.map(RULES)),
+                     hide_index=True, column_config={"rule": "Rule", "submitter": "Organized by",
+                                                     "dup_count": st.column_config.NumberColumn("People", format="%d")})
+    with st.expander("Commenters linked to the most paragraphs"):
+        rule = RULE_KEY[st.radio("Rule", list(RULE_KEY), horizontal=True, key="cm_rule")]
+        M = matches[matches.rule == rule].drop_duplicates(["commenter", "para_id"])
+        rewritten = set(paras.loc[(paras.rule == rule) & paras.revised, "para_id"])
+        top = (M.assign(hit=M.para_id.isin(rewritten)).groupby("commenter")
+               .agg(paragraphs=("para_id", "size"), rewritten=("hit", "sum"))
+               .join(comments.drop_duplicates("commenter").set_index("commenter")[["submitter", "ctype"]]))
+        top = top.assign(share=top.rewritten / top.paragraphs, ctype=top.ctype.map(TYPES))
+        st.dataframe(top.sort_values("paragraphs", ascending=False).head(40)[
+                         ["submitter", "ctype", "paragraphs", "rewritten", "share"]],
+                     hide_index=True, column_config={
+                         "submitter": "Commenter", "ctype": "Group", "paragraphs": "Paragraphs matched",
+                         "rewritten": "Of those, rewritten",
+                         "share": st.column_config.ProgressColumn("Share rewritten", format="percent",
+                                                                  min_value=0, max_value=1)})
+        st.caption("Linked by text match. A commenter linked to many rewritten paragraphs did not necessarily cause "
+                   "those changes.")
+
+with read:
+    st.subheader("Read any paragraph, before and after")
+    f1, f2, f3 = st.columns([1.2, 1.6, 1.4])
+    rule = RULE_KEY[f1.radio("Rule", list(RULE_KEY), key="ex_rule")]
+    show = f2.radio("Show", ["All", "Rewritten", "Kept", "With commenters"], horizontal=True, key="ex_show")
+    q = f3.text_input("Search the proposed text", placeholder="for example: monitoring, Hazard Index, PHEV",
+                      key="ex_q")
     P = paras[paras.rule == rule]
-    if show == "Revised only":
+    if show == "Rewritten":
         P = P[P.revised]
-    elif show == "Unchanged only":
+    elif show == "Kept":
         P = P[~P.revised]
-    elif show == "Commented on only":
-        P = P[(P.attention if measure == "similarity" else P.cite_attention) > 0]
+    elif show == "With commenters":
+        P = P[(P.attention + P.cite_attention) > 0]
     if q:
         P = P[P.text.str.contains(q, case=False, regex=False)]
     if P.empty:
-        st.info("No paragraphs match these filters.")
+        st.info("No paragraphs match these filters. Clear the search or choose All.")
     else:
-        P = P.sort_values(["attention" if measure == "similarity" else "cite_attention", "best_ratio"],
-                          ascending=[False, True])
-        pre = "att_" if measure == "similarity" else "cite_"
-        type_cols = {f"{pre}regulated_industry": "Industry", f"{pre}advocacy": "Advocacy", f"{pre}government": "Gov.",
-                     f"{pre}individual": "Individuals"}
-        table = P[["para_id", "section", "text", "best_ratio", "revised", "attention", "cite_attention", *type_cols]].assign(
-            text=P.text.str[:140])
-        st.caption(f"{len(P):,} paragraphs. Select a row to compare the proposed and final text. Type columns count "
-                   + ("commenters matched by text similarity." if measure == "similarity" else "commenters citing the section."))
-        ev = st.dataframe(table, hide_index=True, on_select="rerun", selection_mode="single-row", key="ex_table",
-                          column_config={"para_id": None, "section": "Section", "text": "Proposed text",
-                                         "best_ratio": st.column_config.ProgressColumn("Text kept", format="percent",
-                                                                                       min_value=0, max_value=1),
-                                         "revised": "Revised", "attention": "Commenters (similarity)",
-                                         "cite_attention": "Cited section", **type_cols})
+        P = P.sort_values(["cite_attention", "attention"], ascending=False)
+        left, right = st.columns([1, 1.25], gap="large")
+        with left:
+            st.caption(f"{len(P):,} paragraphs, most commented first. Click a row to read it.")
+            ev = st.dataframe(
+                P[["section", "text", "best_ratio", "attention", "cite_attention"]].assign(text=P.text.str[:110]),
+                hide_index=True, on_select="rerun", selection_mode="single-row", key="ex_table", height=560,
+                column_config={"section": st.column_config.TextColumn("§", width="small"),
+                               "text": st.column_config.TextColumn("Proposed text", width="large"),
+                               "best_ratio": st.column_config.ProgressColumn("Wording kept", format="percent",
+                                                                             min_value=0, max_value=1, width="small"),
+                               "attention": st.column_config.NumberColumn("Text matches", width="small"),
+                               "cite_attention": st.column_config.NumberColumn("Cited by", width="small")})
         sel = ev.selection.rows
-        signature = (rule, show, q, measure)
+        signature = (rule, show, q)
         if st.session_state.get("ex_signature") != signature:
             # filters changed: the table kept its old row selection, which now points at a different paragraph
             st.session_state["ex_signature"] = signature
             sel = []
         row = P.iloc[sel[0]] if sel and sel[0] < len(P) else P.iloc[0]
-        st.markdown(f"**§ {row.section}**, paragraph {row.idx + 1} · keeps {row.best_ratio:.0%} of its text · "
-                    f"{'substantially revised' if row.revised else 'not substantially revised'}")
-        st.markdown("<div style='line-height:1.6'>" + (word_diff(row.text, row.best_final_text) if row.best_final_text
-                    else "<del style='background:#f6d5d5;color:#7a1f1f'>" + html.escape(row.text) +
-                    "</del> <em>(no matching text anywhere in the final rule)</em>") + "</div>", unsafe_allow_html=True)
-        st.caption("Red: proposed wording that was dropped. Green: wording added in the final rule.")
-        M = matches[matches.para_id == row.para_id].sort_values("score", ascending=False).drop_duplicates("commenter")
-        K = cites[(cites.rule == rule) & (cites.section == row.section)].drop_duplicates("commenter")
-        if len(K):
-            st.markdown(f"**Cited § {row.section} explicitly ({len(K)}):** " + "; ".join(
-                f"{n} ({TYPE_NAMES.get(t, t)})" for n, t in zip(K.submitter.head(25), K.ctype.head(25))) +
-                ("…" if len(K) > 25 else ""))
-        st.markdown(f"**Commenters whose text matched this paragraph: {len(M)}**")
-        for _, m in M.head(12).iterrows():
-            with st.expander(f"{m.submitter} · {TYPE_NAMES.get(m.ctype, m.ctype)} · combined score {m.score:.1f}"):
-                st.write(m.chunk + "…")
-                st.caption(f"Regulations.gov comment {m.comment_id}")
+        with right:
+            status = "rewritten" if row.revised else "kept largely as proposed"
+            st.markdown(f"#### {section_name(row.section)}")
+            st.markdown(f"<p class='redline-meta'>Kept {row.best_ratio:.0%} of its wording, so it was {status}.</p>"
+                        + legend_line() + redline_html(row.text, row.best_final_text), unsafe_allow_html=True)
+            K = cites[(cites.rule == rule) & (cites.section == row.section)].drop_duplicates("commenter")
+            M = matches[matches.para_id == row.para_id].sort_values("score", ascending=False).drop_duplicates("commenter")
+            if K.empty and M.empty:
+                st.markdown("<p class='quiet'>No comments were linked to this paragraph.</p>", unsafe_allow_html=True)
+            if len(K):
+                names = ", ".join(f"{n} ({TYPES.get(t, t).lower()})" for n, t in zip(K.submitter.head(20), K.ctype.head(20)))
+                st.markdown(f"**Cited § {row.section} by number ({len(K)})**")
+                st.markdown(f"<p class='quiet'>{html.escape(names)}{'…' if len(K) > 20 else ''}</p>",
+                            unsafe_allow_html=True)
+            if len(M):
+                st.markdown(f"**Comments whose wording matches this paragraph ({len(M)})**")
+                for _, mm in M.head(8).iterrows():
+                    with st.expander(f"{mm.submitter} ({TYPES.get(mm.ctype, mm.ctype).lower()})"):
+                        st.markdown(f"<p class='quiet'>“{html.escape(mm.chunk.strip())}…”</p>", unsafe_allow_html=True)
+                        st.caption(f"Regulations.gov comment {mm.comment_id}")
 
-with commenters:
-    rule = RULE_KEY[st.selectbox("Rule", list(RULE_KEY), key="cm_rule")]
-    C = comments[comments.rule == rule]
-    M = matches[matches.rule == rule].drop_duplicates(["commenter", "para_id"])
-    revised = set(paras.loc[(paras.rule == rule) & paras.revised, "para_id"])
-    M = M.assign(hit_revised=M.para_id.isin(revised))
-    top = (M.groupby("commenter").agg(paragraphs=("para_id", "size"), revised=("hit_revised", "sum"))
-           .join(C.drop_duplicates("commenter").set_index("commenter")[["submitter", "ctype"]]))
-    top["share_revised"] = top.revised / top.paragraphs
-    a, b = st.columns(2)
-    types = C.drop_duplicates("commenter").ctype.map(TYPE_NAMES).value_counts().rename_axis("type").reset_index(name="n")
-    a.altair_chart(alt.Chart(types).mark_bar(color=BLUE, cornerRadiusEnd=4).encode(
-        y=alt.Y("type:N", sort="-x", title=None), x=alt.X("n:Q", title="Distinct commenters"),
-        tooltip=[alt.Tooltip("type:N", title="Type"), alt.Tooltip("n:Q", title="Commenters", format=",")])
-        .properties(title="Who commented", height=220), width="stretch")
-    camp = C[C.is_campaign].sort_values("dup_count", ascending=False)[["submitter", "dup_count"]].head(10)
-    b.markdown("**Largest mass comment campaigns**")
-    b.dataframe(camp, hide_index=True, column_config={"submitter": "Sponsor",
-                                                       "dup_count": st.column_config.NumberColumn("People", format="%d")})
-    st.markdown("**Commenters matched to the most paragraphs**")
-    st.dataframe(top.sort_values("paragraphs", ascending=False).head(40)[
-                     ["submitter", "ctype", "paragraphs", "revised", "share_revised"]],
-                 hide_index=True, column_config={"submitter": "Commenter", "ctype": "Type",
-                                                 "paragraphs": "Paragraphs addressed",
-                                                 "revised": "Of those, revised",
-                                                 "share_revised": st.column_config.ProgressColumn(
-                                                     "Share revised", format="percent", min_value=0, max_value=1)})
+with how:
+    st.subheader("How the numbers were made")
+    steps = [
+        ("Compare the rule text.", "Every paragraph and table of each proposed rule (Federal Register, 2023) is "
+         "matched to the closest text in the final rule (2024). If less than 75% of its wording survives anywhere in "
+         "the final rule, it counts as rewritten. Renumbered or moved text is not counted as a change, and paragraphs "
+         "that only filled in a publication date are left out."),
+        ("Collect the comments.", f"All {len(comments):,} public submissions from Regulations.gov, via the public Mirrulations "
+         "archive, including the text of attached PDF and Word files. Scanned letters were read with OCR."),
+        ("Count each commenter once.", "Identical form letters are grouped, and multi-part filings by one organization "
+         "are merged. A local language model sorted organizations into industry and utilities, government agencies, "
+         "advocacy groups and researchers; 9 large commenters were checked and corrected by hand."),
+        ("Link comments to paragraphs.", "Two ways: comments that cite a section number, and comment passages whose "
+         "wording closely matches a paragraph (keyword and meaning-based similarity combined)."),
+        ("Compare.", "Share rewritten for paragraphs with and without commenters, within each rule, with 95% ranges "
+         "from resampling. A regression also controls for paragraph length."),
+    ]
+    for i, (head, body) in enumerate(steps, 1):
+        st.markdown(f"<p class='finding'><b>{i}. {head}</b> {body}</p>", unsafe_allow_html=True)
 
-with method:
+    st.subheader("How well does the text match work?")
     ev = res["match_eval"]
-    st.subheader("How comments are matched to paragraphs")
     st.markdown(
-        "Comments rarely name the section they are about, so each comment is split into ~1,200-character chunks and "
-        "each chunk is matched to its most similar proposed paragraph. The chunks that **do** cite a section number "
-        "(with the number hidden) are the answer key: the table shows how often each method puts the cited section "
-        "first, or in its top 3 or top 5.")
-    METHODS = {"random": "Random guess", "tfidf": "TF-IDF words", "embedding": "Embeddings (nomic-embed-text)",
-               "hybrid": "Combined (used)"}
-    rows = [{"Rule": RULE_NAMES[rule], "Method": METHODS[mth], **ev[rule][mth], "Labeled chunks": ev[rule]["n_labeled_chunks"],
-             "Sections": ev[rule]["n_sections"]} for rule in RULE_NAMES for mth in METHODS]
-    st.dataframe(pd.DataFrame(rows), hide_index=True,
-                 column_config={k: st.column_config.NumberColumn(format="percent") for k in ["acc@1", "acc@3", "acc@5"]})
+        "<p class='quiet'>Comments that cite a section number are an answer key: hide the number, and check whether "
+        "the matcher still finds that section. Picking a section at random is the baseline to beat.</p>",
+        unsafe_allow_html=True)
+    METHODS = {"random": "Random pick", "tfidf": "Keyword match", "embedding": "Meaning match", "hybrid": "Combined (used)"}
+    acc = pd.DataFrame([{"Rule": RULES[k], "Method": METHODS[mm], "First guess right": ev[k][mm]["acc@1"],
+                         "Right section in top 5": ev[k][mm]["acc@5"], "Answer-key passages": ev[k]["n_labeled_chunks"]}
+                        for k in RULES for mm in METHODS])
+    st.dataframe(acc, hide_index=True, column_config={
+        "First guess right": st.column_config.NumberColumn(format="percent"),
+        "Right section in top 5": st.column_config.NumberColumn(format="percent")})
     pooled = ev["pooled"]
     st.markdown(
-        f"The combined score adds each chunk's standardized TF-IDF and embedding similarity, so it is high only when both "
-        f"methods single out the same paragraph. A chunk counts as addressing its top paragraph when the combined score "
-        f"is at least **{pooled['threshold']:.2f}**: the cutoff at which **{pooled['precision_above']:.0%}** of the "
-        f"{pooled['labeled_above']} answer-key chunks above it land in exactly the cited section (pooled over both rules, "
-        f"{pooled['labeled_total']} chunks). Scores are first rescaled within each rule (median and spread of every "
-        f"chunk's top score) because the top score rises with the number of paragraphs (81 vs 645). Per rule, above the "
-        f"cutoff: " + "; ".join(
-            f"{RULE_NAMES[k]} {ev[k]['labeled_above']} answer-key chunks, "
-            + (f"{ev[k]['precision_above']:.0%} right" if ev[k]["precision_above"] is not None else "none to check")
-            + f"; {ev[k]['chunks_matched']:,} of {ev[k]['chunks_total']:,} comment chunks matched"
-            for k in RULE_NAMES) +
-        ". Near misses in a neighbouring section count as wrong, so these understate real precision.")
-    curve = pd.concat([pd.DataFrame(ev[k]["curve"]).assign(rule=RULE_NAMES[k]) for k in RULE_NAMES])
-    st.altair_chart(alt.Chart(curve).mark_line(strokeWidth=2, point=True).encode(
-        x=alt.X("coverage:Q", title="Share of a rule's answer-key chunks kept (most confident first)", axis=alt.Axis(format=".0%")),
-        y=alt.Y("precision:Q", title="Right section", axis=alt.Axis(format=".0%"), scale=alt.Scale(domain=[0, 1])),
-        color=alt.Color("rule:N", title=None, scale=alt.Scale(range=[BLUE, "#e07b39"])),
-        tooltip=[alt.Tooltip("rule:N", title="Rule"), alt.Tooltip("coverage:Q", format=".0%", title="Kept"),
-                 alt.Tooltip("precision:Q", format=".0%", title="Right section")])
-        .properties(title="Precision vs. coverage of the combined score", height=300, width=700))
+        "<p class='quiet'>Only confident matches are kept: the cutoff is set where "
+        f"{pooled['precision_above']:.0%} of the answer-key passages above it name exactly the right section "
+        "(near misses in a neighbouring section count as wrong). Above the cutoff: " +
+        "; ".join(f"{RULES[k]}, {ev[k]['precision_above']:.0%} right on {ev[k]['labeled_above']} passages, "
+                  f"{ev[k]['chunks_matched']:,} of {ev[k]['chunks_total']:,} comment passages kept" for k in RULES) +
+        ". The PFAS rule has few answer-key passages, so its text-match results are the least certain.</p>",
+        unsafe_allow_html=True)
+
+    with st.expander("Advanced: regression results"):
+        def forest(rows, title):
+            rows = rows[~rows.term.isin(["vehicles rule", "paragraph length (log chars)"])]
+            tip = [alt.Tooltip("term:N", title=""), alt.Tooltip("odds_ratio:Q", title="Odds ratio", format=".2f"),
+                   alt.Tooltip("lo:Q", title="Range low", format=".2f"), alt.Tooltip("hi:Q", title="Range high", format=".2f")]
+            y = alt.Y("term:N", sort=None, title=None, axis=alt.Axis(labelLimit=280, labelColor=INK))
+            x = alt.X("odds_ratio:Q", title="Odds ratio (1 = no effect)", scale=alt.Scale(type="log"))
+            one = alt.Chart().mark_rule(color=MUTED, strokeDash=[4, 4]).encode(x=alt.datum(1))
+            ci = alt.Chart().mark_rule(color=BLUE, strokeWidth=2.5).encode(y=y, x="lo:Q", x2="hi:Q", tooltip=tip)
+            pt = alt.Chart().mark_circle(color=BLUE, size=100, opacity=1).encode(y=y, x=x, tooltip=tip)
+            return styled(alt.layer(one, ci, pt, data=rows).properties(title=title, height=36 * len(rows) + 20))
+        a, b = st.columns(2, gap="large")
+        a.altair_chart(forest(pd.DataFrame(res["measures"]["citation"]["logit_by_type"]),
+                              "By group, counting citations"), width="stretch")
+        b.altair_chart(forest(pd.DataFrame(res["measures"]["similarity"]["logit_by_type"]),
+                              "By group, counting text matches"), width="stretch")
+        st.altair_chart(forest(pd.DataFrame(res["logit_volume_vs_substance"]),
+                               "Mass-campaign volume vs number of organizations (text matches)"), width="stretch")
+        st.caption("Logistic regressions over all paragraphs (outcome: rewritten), controlling for which rule and for "
+                   "paragraph length. Each term is log(1 + commenters), so an odds ratio is the change for each "
+                   "roughly 2.7-fold increase. Ranges are 95% bootstrap intervals (1,000 resamples).")
+
+    st.subheader("Words used here")
     st.markdown(
-        f"**Do the two attention measures agree?** Paragraph by paragraph the correlation is "
-        f"{res['corr_similarity_vs_citation']:.2f}, partly because citations name a whole section. Summed to sections "
-        f"(Spearman rank correlation): " + "; ".join(f"{RULE_NAMES[k]} {v['spearman']:.2f} across {v['n_sections']} sections"
-                                                 for k, v in res["section_agreement"].items()) +
-        ". With only 19 answer-key chunks, the PFAS similarity results are the least reliable in this project.")
-    st.subheader("Definitions")
-    st.markdown(
-        "- **Substantially revised:** no paragraph or table in the final rule keeps at least 75% of the proposed text "
-        "(character-level similarity). The same section is searched first, then the whole final rule, so renumbered or "
-        "moved text is not counted as a revision. Tables are compared as flattened rows; paragraphs that only fill in "
-        "Federal Register placeholders such as \"[DATE OF PUBLICATION]\" are excluded.\n"
-        "- **Distinct commenter:** near-identical texts (form letters) are one commenter, and multi-part filings by "
-        "one organization are one commenter. Mass campaigns count once, with their size shown as *people*.\n"
-        "- **Commenter type:** organizations, and any filing over 2,000 characters, are sorted by a local LLM "
-        "(llama3.1:8b) into regulated industry (companies, trade groups, utilities), government, advocacy, academic, "
-        "individual or other; short comments from personal names are individuals. Nine labels for large commenters "
-        "were corrected by hand after review (`data/type_overrides.csv`).\n"
-        "- **Scanned letters:** attachments without a text layer were read with macOS Vision OCR.")
+        "- **Rewritten:** less than 75% of the proposed wording survives anywhere in the final rule.\n"
+        "- **Distinct commenter:** one person or organization; a form-letter campaign counts once.\n"
+        "- **95% range:** the spread of results across 2,000 resamples of the paragraphs; if a ratio's range includes "
+        "1, the data cannot tell it apart from no difference.\n"
+        "- **Rewritten 0.66× as often:** paragraphs in that group were rewritten at two-thirds the rate of the others.")
     st.subheader("Limits")
     st.markdown(
-        "- Two rules only, so the results describe these rules, not EPA rulemaking in general.\n"
-        "- Correlation, not causation: contentious paragraphs draw comments *and* get revised for other reasons "
-        "(court decisions, new data, interagency review).\n"
-        "- Matching is approximate; the answer key is small and comes from the comments that cite sections, which "
-        "skew toward technical industry and government filings.\n"
-        "- Rule text only: changes EPA made in the preamble, or by moving text to new sections, are not measured.\n"
-        "- Data: Federal Register API; comments from Regulations.gov via the public Mirrulations mirror.")
+        "- Two rules only, so this describes these rules, not EPA rulemaking in general.\n"
+        "- Patterns, not causes: contested paragraphs draw comments and also change for other reasons, such as court "
+        "decisions, new data or White House review.\n"
+        "- Text matching is approximate, and its answer key comes from technical comments that cite sections.\n"
+        "- Only the rule text is compared; the EPA's explanations in the preamble are not.\n"
+        "- Sources: Federal Register API; Regulations.gov comments via the Mirrulations public archive.")
+    st.caption(" ".join(f"{RULES[k]}: {RULE_LONG[k]}." for k in RULES))

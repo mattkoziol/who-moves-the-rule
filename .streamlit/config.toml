@@ -1,5 +1,20 @@
 [theme]
+base = "light"
 primaryColor = "#2a78d6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f5f8"
+textColor = "#1b2430"
+borderColor = "#dde2e8"
+linkColor = "#1f5fae"
+font = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+headingFont = "Source Serif 4:https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseRadius = "6px"
+showWidgetBorder = true
+metricValueFontWeight = 600
+redColor = "#b3261e"
+greenColor = "#1e6b3a"
+dataframeHeaderBackgroundColor = "#f3f5f8"
 
 [server]
 headless = true

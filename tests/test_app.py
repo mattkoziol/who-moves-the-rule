@@ -16,50 +16,43 @@ def app(monkeypatch):
     return at
 
 
-def test_overview_metrics(app):
+def test_start_here_states_findings_and_scale(app):
     labels = [m.label for m in app.metric]
-    assert "Proposed paragraphs" in labels and any(l.startswith("Risk ratio: commented vs. not") for l in labels)
+    assert "Paragraphs compared" in labels and "Distinct commenters" in labels
+    text = " ".join(m.value for m in app.markdown)
+    assert "rewrote" in text and "Kept" in text
 
 
-def test_every_rule_filter_renders(app):
-    for v in app.radio(key="ov_rule").options:
-        app.radio(key="ov_rule").set_value(v).run()
+def test_did_comments_matter_each_measure(app):
+    for v in app.radio(key="att_measure").options:
+        app.radio(key="att_measure").set_value(v).run()
         assert not app.exception
-    for v in app.radio(key="who_rule").options:
-        app.radio(key="who_rule").set_value(v).run()
+
+
+def test_who_commented_each_measure_and_rule(app):
+    for v in app.radio(key="who_measure").options:
+        app.radio(key="who_measure").set_value(v).run()
+        assert not app.exception
+    for v in app.radio(key="cm_rule").options:
+        app.radio(key="cm_rule").set_value(v).run()
         assert not app.exception
 
 
-def test_explorer_filters_and_empty_search(app):
-    for rule in app.selectbox(key="ex_rule").options:
-        app.selectbox(key="ex_rule").set_value(rule).run()
-        for show in app.selectbox(key="ex_show").options:
-            app.selectbox(key="ex_show").set_value(show).run()
+def test_read_the_changes_filters_and_empty_search(app):
+    for rule in app.radio(key="ex_rule").options:
+        app.radio(key="ex_rule").set_value(rule).run()
+        for show in app.radio(key="ex_show").options:
+            app.radio(key="ex_show").set_value(show).run()
             assert not app.exception
     app.text_input(key="ex_q").input("zzzz-no-such-text").run()
     assert not app.exception and any("No paragraphs match" in i.value for i in app.info)
 
 
-def test_commenters_tab_each_rule(app):
-    for rule in app.selectbox(key="cm_rule").options:
-        app.selectbox(key="cm_rule").set_value(rule).run()
-        assert not app.exception
-
-
-def test_measure_toggle_renders_every_tab(app):
-    for v in app.radio(key="measure").options:
-        app.radio(key="measure").set_value(v).run()
-        assert not app.exception
-        app.selectbox(key="ex_show").set_value("Commented on only").run()
-        assert not app.exception
-
-
 def test_explorer_survives_stale_row_selection(app):
-    app.selectbox(key="ex_rule").set_value("Vehicle emissions (MY 2027+)").run()
-    table_key = "ex_table"
-    app.session_state[table_key] = {"selection": {"rows": [400], "columns": [], "cells": []}}
-    app.selectbox(key="ex_rule").set_value("PFAS drinking water").run()
+    app.radio(key="ex_rule").set_value(app.radio(key="ex_rule").options[1]).run()
+    app.session_state["ex_table"] = {"selection": {"rows": [400], "columns": [], "cells": []}}
+    app.radio(key="ex_rule").set_value(app.radio(key="ex_rule").options[0]).run()
     assert not app.exception
-    app.session_state[table_key] = {"selection": {"rows": [400], "columns": [], "cells": []}}
+    app.session_state["ex_table"] = {"selection": {"rows": [400], "columns": [], "cells": []}}
     app.run()
     assert not app.exception
