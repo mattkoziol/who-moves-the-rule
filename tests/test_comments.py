@@ -39,3 +39,27 @@ def test_org_key_merges_multipart_submissions():
         org_key("Environmental and Public Health Organizations (Batch 13 of 20)")
     assert org_key("California Air Resources Board (CARB) (Part 1 of 5)") == org_key("California Air Resources Board (CARB)")
     assert org_key("Sierra Club") != org_key("Earthjustice")
+
+
+def test_campaigns_ignore_punctuation_runs():
+    toc = "Table of Contents " + "." * 600 + " 1 " + "-" * 400
+    a = toc + " Honda supports a longer phase-in for medium-duty vans and asks EPA to revise the PHEV utility factor."
+    b = toc + " Growth Energy urges EPA to credit ethanol blends and low-carbon fuels in the greenhouse gas standards."
+    ids = campaigns([a, b])
+    assert ids[0] != ids[1]
+
+
+def test_campaigns_do_not_chain():
+    words = [f"word{i}" for i in range(500)]
+    a = " ".join(words[:300])
+    b = " ".join(words[100:400])
+    c = " ".join(words[200:500])
+    ids = campaigns([a, b, c], threshold=0.6)
+    assert len(set(ids)) >= 2
+
+
+def test_campaigns_require_similar_length():
+    letter = "I support the strongest possible PFAS limits to protect drinking water for every community. " * 4
+    long_doc = letter + " ".join(f"technical point {i} about laboratory capacity and treatment costs" for i in range(300))
+    ids = campaigns([letter, long_doc])
+    assert ids[0] != ids[1]

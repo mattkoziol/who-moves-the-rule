@@ -37,7 +37,7 @@ def test_attention_counts_campaign_once_by_type():
                       "ctype": ["individual", "individual", "advocacy"], "dup_count": [5, 1, 1]})
     a = attention(m, c, ["p1", "p2", "p3"]).set_index("para_id")
     assert a.loc["p1", "attention"] == 2 and a.loc["p1", "att_individual"] == 1 and a.loc["p1", "att_advocacy"] == 1
-    assert a.loc["p1", "people"] == 7
+    assert a.loc["p1", "people"] == 6  # commenter k1 counts once (largest copy count), plus k2
     assert a.loc["p3", "attention"] == 0
 
 
@@ -68,3 +68,31 @@ def test_citation_attention_counts_commenters_per_section_by_type():
     a = citation_attention(cites, c, p).set_index("para_id")
     assert a.loc["p1", "cite_attention"] == 2 and a.loc["p2", "cite_regulated_industry"] == 1
     assert a.loc["p3", "cite_attention"] == 0
+
+
+def test_pfas_placeholder_section_is_citable():
+    from config import RULES
+    t = "Proposed § 141.XX(b) should allow grandfathered data, and 40 CFR 141.61 is fine."
+    assert citations(t, RULES["pfas"]["cfr"], {"141.XX", "141.61"}) == {"141.XX", "141.61"}
+
+
+def test_embedding_store_embeds_only_new_texts_and_keeps_order(tmp_path):
+    from match import EmbeddingStore
+    calls = []
+
+    def fake(texts, prefix):
+        calls.append(list(texts))
+        return np.array([[len(t), 1.0] for t in texts], dtype=np.float32)
+
+    s = EmbeddingStore(tmp_path, embed_fn=fake)
+    a = s.get(["aa", "b"], "q: ")
+    b = EmbeddingStore(tmp_path, embed_fn=fake).get(["b", "cccc", "aa"], "q: ")
+    assert calls == [["aa", "b"], ["cccc"]]
+    assert b[:, 0].tolist() == [1, 4, 2] and np.allclose(a[0], b[2])
+
+
+def test_rule_scale_puts_rules_on_a_common_footing():
+    from match import rule_scale
+    small = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    big = small * 2 + 10
+    assert np.allclose(rule_scale(small, small), rule_scale(big, big))

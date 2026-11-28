@@ -8,8 +8,8 @@ from analysis import attention_group, bootstrap_rate, logit_odds_ratios, mh_risk
 from config import RULES
 from match import attention, citation_attention
 
-paras = pd.read_parquet("data/paragraphs.parquet")
-paras = paras[~paras.placeholder]
+raw_paras = pd.read_parquet("data/paragraphs.parquet")
+paras = raw_paras[~raw_paras.placeholder]
 comments = pd.read_parquet("data/comments.parquet")
 matches = pd.read_parquet("data/matches.parquet")
 cites = pd.read_parquet("data/citations.parquet")
@@ -37,22 +37,25 @@ def ci(y):
     return dict(zip(["rate", "lo", "hi"], bootstrap_rate(y)))
 
 
-res = {"n_paragraphs": len(df), "n_placeholder_excluded": int((~paras.index.isin(df.index)).sum()), "measures": {}}
+res = {"n_paragraphs": len(df), "n_placeholder_excluded": int(raw_paras.placeholder.sum()), "measures": {}}
 for measure, (gcol, prefix) in MEASURES.items():
     out = {}
     for key, g in [("all", df)] + [(k, df[df.rule == k]) for k in RULES]:
         r = {"n": len(g), "revised": int(g.revised.sum()), "revision_rate": ci(g.revised)}
-        r["by_group"] = {grp: {"n": int(len(s)), **ci(s.revised)} for grp, s in g.groupby(gcol)}
+        # raw rates pooled across rules are confounded by rule (Simpson's paradox); kept only as "crude" for "all"
+        r["by_group_crude" if key == "all" else "by_group"] = {grp: {"n": int(len(s)), **ci(s.revised)}
+                                                              for grp, s in g.groupby(gcol)}
         any_ = g[gcol] != "none"
-        if any_.any() and (~any_).any():
+        if any_.sum() >= 5 and (~any_).sum() >= 5:
             rr = mh_risk_ratio(g.revised, any_, g.rule) if key == "all" else risk_ratio(g.revised, any_)
             r["rr_any_vs_none"] = dict(zip(["rr", "lo", "hi"], rr))
         for t in TYPES4:
             hit = g[f"{prefix}{t}"] > 0
-            if hit.sum() >= 5 and (~hit).any():
+            if hit.sum() >= 5 and (~hit).sum() >= 5:
                 rr = mh_risk_ratio(g.revised, hit, g.rule) if key == "all" else risk_ratio(g.revised, hit)
-                r[f"rate_if_{t}"] = {"n": int(hit.sum()), **ci(g.revised[hit]), "rate_without": float(g.revised[~hit].mean()),
-                                     "rr": rr[0], "rr_lo": rr[1], "rr_hi": rr[2]}
+                r[f"rate_if_{t}"] = {"n": int(hit.sum()), "rr": rr[0], "rr_lo": rr[1], "rr_hi": rr[2]}
+                if key != "all":
+                    r[f"rate_if_{t}"].update({**ci(g.revised[hit]), "rate_without": float(g.revised[~hit].mean())})
         out[key] = r
     X = pd.DataFrame({f"{t.replace('_', ' ')} (log1p commenters)": np.log1p(df[f"{prefix}{t}"]) for t in TYPES4})
     X = X.loc[:, X.std() > 0]
@@ -87,13 +90,16 @@ for measure in MEASURES:
     print(f"\n#### {measure} attention")
     for k in ["all", *RULES]:
         r = res["measures"][measure][k]
-        line = "  ".join(f"{grp}: n={v['n']} {v['rate']:.0%} [{v['lo']:.0%},{v['hi']:.0%}]" for grp, v in r["by_group"].items())
+        groups = r.get("by_group", r.get("by_group_crude"))
+        line = ("(crude) " if k == "all" else "") + "  ".join(
+            f"{grp}: n={v['n']} {v['rate']:.0%} [{v['lo']:.0%},{v['hi']:.0%}]" for grp, v in groups.items())
         rr = r.get("rr_any_vs_none")
         print(f"{k:8s} {line}" + (f"  | RR {rr['rr']:.2f} [{rr['lo']:.2f},{rr['hi']:.2f}]" if rr else ""))
         for t in TYPES4:
             if f"rate_if_{t}" in r:
                 v = r[f"rate_if_{t}"]
-                print(f"           {t}: n={v['n']} {v['rate']:.0%} vs {v['rate_without']:.0%} without")
+                print(f"           {t}: n={v['n']} RR {v['rr']:.2f} [{v['rr_lo']:.2f},{v['rr_hi']:.2f}]"
+                      + (f"  {v['rate']:.0%} vs {v['rate_without']:.0%} without" if "rate" in v else ""))
     print(pd.DataFrame(res["measures"][measure]["logit_by_type"]).to_string(index=False))
 print("\nvolume vs substance\n", pd.DataFrame(res["logit_volume_vs_substance"]).to_string(index=False))
 print("corr(similarity, citation attention):", res["corr_similarity_vs_citation"])

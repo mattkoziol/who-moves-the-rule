@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.sparse.csgraph import connected_components
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 RAW = Path(__file__).parent / "data" / "raw"
@@ -51,20 +50,36 @@ def clean_text(raw: str) -> str:
     return "" if BOILERPLATE.match(t) else t
 
 
-def campaigns(texts: list[str], threshold: float = 0.8) -> np.ndarray:
-    """Cluster ids for near-duplicate texts; empty texts each get their own id."""
+def dedup_text(text: str, n: int = 3000) -> str:
+    """Letters and digits only, so dot leaders, dashes and email headers cannot dominate similarity."""
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())[:n]
+
+
+def campaigns(texts: list[str], threshold: float = 0.8, max_len_ratio: float = 2.0) -> np.ndarray:
+    """Form-letter clusters: each cluster is a seed plus every unassigned text similar to that seed (no chaining)
+    and of comparable length. Empty texts each get their own id."""
     n = len(texts)
-    idx = [i for i, t in enumerate(texts) if len(t) >= 50]
-    labels = np.arange(n) + n
-    if len(idx) > 1:
-        X = TfidfVectorizer(analyzer="char_wb", ngram_range=(5, 5)).fit_transform([texts[i][:2000] for i in idx])
+    norm = [dedup_text(t) for t in texts]
+    lengths = np.array([max(len(t), 1) for t in texts], dtype=float)
+    idx = [i for i, t in enumerate(norm) if len(t) >= 50]
+    labels = np.full(n, -1)
+    if idx:
+        X = TfidfVectorizer(analyzer="char_wb", ngram_range=(5, 5), sublinear_tf=True).fit_transform([norm[i] for i in idx])
         sim = (X @ X.T).tocsr()
-        sim.data = (sim.data >= threshold).astype(np.int8)
-        sim.eliminate_zeros()
-        _, comp = connected_components(sim, directed=False)
-        labels[idx] = comp
-    _, ids = np.unique(labels, return_inverse=True)
-    return ids
+        pos = {i: k for k, i in enumerate(idx)}
+        next_id = 0
+        for i in idx:
+            if labels[i] >= 0:
+                continue
+            row = sim.getrow(pos[i])
+            members = [idx[k] for k, v in zip(row.indices, row.data) if v >= threshold]
+            members = [j for j in members if labels[j] < 0
+                       and max(lengths[i], lengths[j]) / min(lengths[i], lengths[j]) <= max_len_ratio]
+            labels[members + [i]] = next_id
+            next_id += 1
+    free = labels < 0
+    labels[free] = labels.max() + 1 + np.arange(free.sum())
+    return labels
 
 
 def load_comments(docket: str) -> pd.DataFrame:

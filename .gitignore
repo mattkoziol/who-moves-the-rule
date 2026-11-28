@@ -8,3 +8,5 @@ data/*
 !data/app/
 !data/llm_cache.jsonl
 !data/match_eval.json
+tools/ocr
+!data/type_overrides.csv

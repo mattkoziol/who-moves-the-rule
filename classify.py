@@ -64,5 +64,13 @@ def llm_type(name: str) -> str:
     return parse_label(ollama(PROMPT + name))
 
 
-def commenter_type(submitter: str, is_org: bool, llm=llm_type) -> str:
-    return llm(submitter) if is_org else "individual"
+LONG_FILING = 2000
+
+
+def commenter_type(submitter: str, is_org: bool, n_chars: int, llm=llm_type, overrides: dict | None = None) -> str:
+    """Reviewed overrides first; organizations and any long filing go to the model; short personal comments are individuals."""
+    if overrides and submitter in overrides:
+        return overrides[submitter]
+    if submitter == "Anonymous":
+        return "individual"
+    return llm(submitter) if is_org or n_chars > LONG_FILING else "individual"

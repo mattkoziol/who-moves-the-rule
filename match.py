@@ -74,7 +74,7 @@ def attention(matches: pd.DataFrame, comments: pd.DataFrame, para_ids: list[str]
     out["attention"] = camp.groupby("para_id").size()
     for t in TYPES:
         out[f"att_{t}"] = camp[camp.ctype == t].groupby("para_id").size()
-    out["people"] = m.groupby("para_id")["people"].sum()
+    out["people"] = m.groupby(["para_id", "commenter"])["people"].max().groupby("para_id").sum()
     return out.fillna(0).astype(int).reset_index()
 
 
@@ -96,3 +96,40 @@ def citation_attention(cites: pd.DataFrame, comments: pd.DataFrame, paras: pd.Da
     for t in TYPES:
         out[f"cite_{t}"] = out.section.map(k[k.ctype == t].groupby("section").size())
     return out.drop(columns="section").fillna(0).astype({col: int for col in out.columns if col.startswith("cite")})
+
+
+def rule_scale(scores: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    """Express top scores relative to the rule's own distribution of top scores (median 0, IQR 1), so a rule with
+    more paragraphs (whose per-chunk maximum z is larger by construction) gets the same footing as a smaller one."""
+    q1, med, q3 = np.quantile(reference, [0.25, 0.5, 0.75])
+    return (scores - med) / max(q3 - q1, 1e-9)
+
+
+class EmbeddingStore:
+    """Embeddings cached by sha1(prefix + text), so changed chunk lists only embed what is new."""
+
+    def __init__(self, folder, embed_fn):
+        from pathlib import Path
+        self.folder, self.embed_fn = Path(folder), embed_fn
+        k, v = self.folder / "store_keys.npy", self.folder / "store_vecs.npy"
+        self.index = {}
+        self.vecs = np.load(v).astype(np.float32) if v.exists() else None
+        if k.exists():
+            self.index = {key: i for i, key in enumerate(np.load(k))}
+
+    def get(self, texts: list[str], prefix: str) -> np.ndarray:
+        import hashlib
+        keys = [hashlib.sha1((prefix + t).encode()).hexdigest() for t in texts]
+        missing = list(dict.fromkeys(k for k in keys if k not in self.index))
+        if missing:
+            first = {k: t for k, t in zip(keys, texts)}
+            new = np.asarray(self.embed_fn([first[k] for k in missing], prefix), dtype=np.float32)
+            start = 0 if self.vecs is None else len(self.vecs)
+            self.vecs = new if self.vecs is None else np.vstack([self.vecs, new])
+            self.index.update({k: start + i for i, k in enumerate(missing)})
+            self.folder.mkdir(parents=True, exist_ok=True)
+            np.save(self.folder / "store_keys.npy", np.array(list(self.index)))
+            np.save(self.folder / "store_vecs.npy", self.vecs.astype(np.float16))
+        if not texts:
+            return np.zeros((0, 0 if self.vecs is None else self.vecs.shape[1]), np.float32)
+        return self.vecs[[self.index[k] for k in keys]]

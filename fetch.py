@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
@@ -17,6 +18,7 @@ import fitz
 BUCKET = "https://mirrulations.s3.amazonaws.com"
 RAW = Path(__file__).parent / "data" / "raw"
 TEXT_EXT = {"pdf", "docx", "txt", "htm", "html"}
+OCR_BIN = str(Path(__file__).parent / "tools" / "ocr")
 
 
 def curl(url: str) -> bytes:
@@ -94,6 +96,44 @@ def fetch_docket(docket: str, workers: int = 16) -> None:
           f"skipped {len(akeys) - len(best)} non-text or duplicate files")
 
 
+def needs_ocr(text: str) -> bool:
+    return len(re.findall(r"[A-Za-z]", text)) < 100
+
+
+def ocr_pdf(data: bytes, max_pages: int = 40, dpi: int = 200) -> str:
+    """OCR a scanned PDF with macOS Vision (tools/ocr, compiled from tools/ocr.swift)."""
+    with tempfile.TemporaryDirectory() as tmp, fitz.open(stream=data, filetype="pdf") as doc:
+        paths = []
+        for i, page in enumerate(doc):
+            if i == max_pages:
+                break
+            paths.append(f"{tmp}/p{i:03d}.png")
+            page.get_pixmap(dpi=dpi).save(paths[-1])
+        out = subprocess.run([OCR_BIN, *paths], capture_output=True, text=True, check=True).stdout
+    return "\n".join(p.strip() for p in out.split("\f"))
+
+
+def ocr_docket(docket: str, workers: int = 4) -> None:
+    tdir = RAW / docket / "text"
+    todo = [f for f in sorted(tdir.glob("*.txt")) if needs_ocr(f.read_text(errors="replace"))]
+    done = []
+
+    def run(f):
+        key = f"raw-data/EPA/{docket}/binary-{docket}/comments_attachments/{f.stem}.pdf"
+        try:
+            text = ocr_pdf(curl(f"{BUCKET}/{quote(key)}"))
+        except Exception:
+            return
+        if not needs_ocr(text):
+            f.write_text(text)
+            done.append(f.stem)
+
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(run, todo))
+    print(f"{docket}: OCR recovered text for {len(done)} of {len(todo)} attachments without a text layer")
+
+
 if __name__ == "__main__":
     for d in sys.argv[1:]:
         fetch_docket(d)
+        ocr_docket(d)

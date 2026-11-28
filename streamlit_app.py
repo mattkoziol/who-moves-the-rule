@@ -133,6 +133,8 @@ with overview:
                            "the PFAS rule was revised far more and drew less matched attention; pooling raw rates would "
                            "mislead (Simpson's paradox).")
             st.caption(f"95% bootstrap CI {rr['lo']:.2f} to {rr['hi']:.2f}. A ratio of 1 means attention made no difference.")
+        else:
+            st.info("Too few paragraphs without attention under this measure to compare (at least 5 on each side are needed).")
         T = pd.concat(tables)[["Rule", "label", "n", "rate", "lo", "hi"]]
         st.dataframe(T.rename(columns={"label": "Commenters", "n": "Paragraphs", "rate": "Revised", "lo": "CI low",
                                        "hi": "CI high"}), hide_index=True,
@@ -189,24 +191,31 @@ with explorer:
     else:
         P = P.sort_values(["attention" if measure == "similarity" else "cite_attention", "best_ratio"],
                           ascending=[False, True])
-        table = P[["para_id", "section", "text", "best_ratio", "revised", "attention", "cite_attention", "att_regulated_industry",
-                   "att_advocacy", "att_government", "att_individual"]].assign(text=P.text.str[:140])
-        st.caption(f"{len(P):,} paragraphs. Select a row to compare the proposed and final text.")
+        pre = "att_" if measure == "similarity" else "cite_"
+        type_cols = {f"{pre}regulated_industry": "Industry", f"{pre}advocacy": "Advocacy", f"{pre}government": "Gov.",
+                     f"{pre}individual": "Individuals"}
+        table = P[["para_id", "section", "text", "best_ratio", "revised", "attention", "cite_attention", *type_cols]].assign(
+            text=P.text.str[:140])
+        st.caption(f"{len(P):,} paragraphs. Select a row to compare the proposed and final text. Type columns count "
+                   + ("commenters matched by text similarity." if measure == "similarity" else "commenters citing the section."))
         ev = st.dataframe(table, hide_index=True, on_select="rerun", selection_mode="single-row", key="ex_table",
                           column_config={"para_id": None, "section": "Section", "text": "Proposed text",
                                          "best_ratio": st.column_config.ProgressColumn("Text kept", format="percent",
                                                                                        min_value=0, max_value=1),
                                          "revised": "Revised", "attention": "Commenters (similarity)",
-                                         "cite_attention": "Cited section",
-                                         "att_regulated_industry": "Industry", "att_advocacy": "Advocacy",
-                                         "att_government": "Gov.", "att_individual": "Individuals"})
+                                         "cite_attention": "Cited section", **type_cols})
         sel = ev.selection.rows
-        row = P.iloc[sel[0]] if sel else P.iloc[0]
+        signature = (rule, show, q, measure)
+        if st.session_state.get("ex_signature") != signature:
+            # filters changed: the table kept its old row selection, which now points at a different paragraph
+            st.session_state["ex_signature"] = signature
+            sel = []
+        row = P.iloc[sel[0]] if sel and sel[0] < len(P) else P.iloc[0]
         st.markdown(f"**§ {row.section}**, paragraph {row.idx + 1} · keeps {row.best_ratio:.0%} of its text · "
                     f"{'substantially revised' if row.revised else 'not substantially revised'}")
         st.markdown("<div style='line-height:1.6'>" + (word_diff(row.text, row.best_final_text) if row.best_final_text
                     else "<del style='background:#f6d5d5;color:#7a1f1f'>" + html.escape(row.text) +
-                    "</del> <em>(no matching paragraph in the final section)</em>") + "</div>", unsafe_allow_html=True)
+                    "</del> <em>(no matching text anywhere in the final rule)</em>") + "</div>", unsafe_allow_html=True)
         st.caption("Red: proposed wording that was dropped. Green: wording added in the final rule.")
         M = matches[matches.para_id == row.para_id].sort_values("score", ascending=False).drop_duplicates("commenter")
         K = cites[(cites.rule == rule) & (cites.section == row.section)].drop_duplicates("commenter")
@@ -268,11 +277,17 @@ with method:
         f"methods single out the same paragraph. A chunk counts as addressing its top paragraph when the combined score "
         f"is at least **{pooled['threshold']:.2f}**: the cutoff at which **{pooled['precision_above']:.0%}** of the "
         f"{pooled['labeled_above']} answer-key chunks above it land in exactly the cited section (pooled over both rules, "
-        f"{pooled['labeled_total']} chunks). Near misses in a neighbouring section count as wrong, so this understates "
-        f"real precision.")
+        f"{pooled['labeled_total']} chunks). Scores are first rescaled within each rule (median and spread of every "
+        f"chunk's top score) because the top score rises with the number of paragraphs (81 vs 645). Per rule, above the "
+        f"cutoff: " + "; ".join(
+            f"{RULE_NAMES[k]} {ev[k]['labeled_above']} answer-key chunks, "
+            + (f"{ev[k]['precision_above']:.0%} right" if ev[k]["precision_above"] is not None else "none to check")
+            + f"; {ev[k]['chunks_matched']:,} of {ev[k]['chunks_total']:,} comment chunks matched"
+            for k in RULE_NAMES) +
+        ". Near misses in a neighbouring section count as wrong, so these understate real precision.")
     curve = pd.concat([pd.DataFrame(ev[k]["curve"]).assign(rule=RULE_NAMES[k]) for k in RULE_NAMES])
     st.altair_chart(alt.Chart(curve).mark_line(strokeWidth=2, point=True).encode(
-        x=alt.X("coverage:Q", title="Share of answer-key chunks kept (most confident first)", axis=alt.Axis(format=".0%")),
+        x=alt.X("coverage:Q", title="Share of a rule's answer-key chunks kept (most confident first)", axis=alt.Axis(format=".0%")),
         y=alt.Y("precision:Q", title="Right section", axis=alt.Axis(format=".0%"), scale=alt.Scale(domain=[0, 1])),
         color=alt.Color("rule:N", title=None, scale=alt.Scale(range=[BLUE, "#e07b39"])),
         tooltip=[alt.Tooltip("rule:N", title="Rule"), alt.Tooltip("coverage:Q", format=".0%", title="Kept"),
@@ -286,12 +301,17 @@ with method:
         ". With only 19 answer-key chunks, the PFAS similarity results are the least reliable in this project.")
     st.subheader("Definitions")
     st.markdown(
-        "- **Substantially revised:** the closest paragraph in the same section of the final rule keeps less than 75% "
-        "of the proposed text (character-level similarity), or the section has no matching paragraph.\n"
+        "- **Substantially revised:** no paragraph or table in the final rule keeps at least 75% of the proposed text "
+        "(character-level similarity). The same section is searched first, then the whole final rule, so renumbered or "
+        "moved text is not counted as a revision. Tables are compared as flattened rows; paragraphs that only fill in "
+        "Federal Register placeholders such as \"[DATE OF PUBLICATION]\" are excluded.\n"
         "- **Distinct commenter:** near-identical texts (form letters) are one commenter, and multi-part filings by "
         "one organization are one commenter. Mass campaigns count once, with their size shown as *people*.\n"
-        "- **Commenter type:** individuals by name pattern; organizations sorted by a local LLM (llama3.1:8b) into "
-        "regulated industry (companies, trade groups, utilities), government, advocacy, academic, other.")
+        "- **Commenter type:** organizations, and any filing over 2,000 characters, are sorted by a local LLM "
+        "(llama3.1:8b) into regulated industry (companies, trade groups, utilities), government, advocacy, academic, "
+        "individual or other; short comments from personal names are individuals. Nine labels for large commenters "
+        "were corrected by hand after review (`data/type_overrides.csv`).\n"
+        "- **Scanned letters:** attachments without a text layer were read with macOS Vision OCR.")
     st.subheader("Limits")
     st.markdown(
         "- Two rules only, so the results describe these rules, not EPA rulemaking in general.\n"

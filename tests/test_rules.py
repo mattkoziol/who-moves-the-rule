@@ -59,3 +59,30 @@ def test_placeholder_paragraphs_flagged():
     prop.loc[len(prop)] = ["141.61", 9, "(4) The effective date for paragraph (c) is [DATE OF PUBLICATION OF FINAL RULE IN THE FEDERAL REGISTER]."]
     r = revision(prop, paragraphs(FINAL))
     assert r.placeholder.tolist() == [False, False, False, True]
+
+
+TABLES = b"""<PRORULE><REGTEXT>
+<SECTION><SECTNO>\xc2\xa7 141.XX.</SECTNO>
+<P>(a) Each system shall report the results of monitoring to the State within ten days after the end of the quarter.</P>
+<FP>Systems serving 3,300 or fewer persons may request a waiver of the second year of quarterly monitoring requirements.</FP>
+<GPOTABLE><TTITLE>Table 1</TTITLE><BOXHD><CHED>Compound</CHED><CHED>MCL (ppt)</CHED></BOXHD>
+<ROW><ENT>PFOA</ENT><ENT>4.0</ENT></ROW><ROW><ENT>PFOS</ENT><ENT>4.0</ENT></ROW></GPOTABLE>
+</SECTION></REGTEXT></PRORULE>"""
+
+
+def test_units_include_flush_paragraphs_and_tables_and_clean_sectno():
+    p = paragraphs(TABLES)
+    assert p.section.unique().tolist() == ["141.XX"]
+    assert len(p) == 3
+    table = p.text.iloc[2]
+    assert table.startswith("[Table]") and "PFOA | 4.0" in table and "PFOS | 4.0" in table
+
+
+def test_paragraph_moved_to_other_existing_section_not_revised():
+    final = paragraphs(FINAL + b"")
+    moved = PROP.replace(b"\xc2\xa7 141.900", b"\xc2\xa7 141.61")  # 141.900 text now sits under 141.61 in the proposal
+    final = paragraphs(b"""<RULE><REGTEXT><SECTION><SECTNO>\xc2\xa7 141.61</SECTNO><P>(z) unrelated text about laboratory certification for analytical methods.</P></SECTION>
+<SECTION><SECTNO>\xc2\xa7 141.905</SECTNO><P>(a) This subpart applies to all community and non-transient non-community water systems serving people.</P></SECTION></REGTEXT></RULE>""")
+    r = revision(paragraphs(moved), final)
+    row = r[r.text.str.contains("This subpart applies")].iloc[0]
+    assert not row.revised and row.best_ratio == 1.0

@@ -52,3 +52,14 @@ def test_measure_toggle_renders_every_tab(app):
         assert not app.exception
         app.selectbox(key="ex_show").set_value("Commented on only").run()
         assert not app.exception
+
+
+def test_explorer_survives_stale_row_selection(app):
+    app.selectbox(key="ex_rule").set_value("Vehicle emissions (MY 2027+)").run()
+    table_key = "ex_table"
+    app.session_state[table_key] = {"selection": {"rows": [400], "columns": [], "cells": []}}
+    app.selectbox(key="ex_rule").set_value("PFAS drinking water").run()
+    assert not app.exception
+    app.session_state[table_key] = {"selection": {"rows": [400], "columns": [], "cells": []}}
+    app.run()
+    assert not app.exception
