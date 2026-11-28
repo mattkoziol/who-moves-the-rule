@@ -1,0 +1,41 @@
+import numpy as np
+import pandas as pd
+from match import attention, calibrate, chunks, citations, section_acc
+
+
+def test_chunks_cover_text_with_overlap():
+    t = "x" * 2500
+    c = chunks(t, size=1200, overlap=200)
+    assert [len(s) for s in c] == [1200, 1200, 500]
+    assert chunks("short", size=1200) == ["short"]
+    assert chunks("") == []
+
+
+def test_citations_only_known_sections():
+    t = "We oppose § 141.61(c) and 40 CFR 141.903, and section 141.999 is fine; also 141.2."
+    assert citations(t, r"14[12]\.\d{1,3}", {"141.61", "141.903", "141.2"}) == {"141.61", "141.903"}
+    v = "Revise §§ 86.1811-27 and 1036.104(a)."
+    assert citations(v, r"(?:86|1036)\.\d{1,4}(?:-\d{2})?", {"86.1811-27", "1036.104"}) == {"86.1811-27", "1036.104"}
+
+
+def test_section_acc_counts_distinct_sections():
+    scores = np.array([[0.9, 0.8, 0.1], [0.1, 0.2, 0.9]])
+    secs = ["a", "a", "b"]
+    assert section_acc(scores, secs, ["a", "a"], k=1) == 0.5
+    assert section_acc(scores, secs, ["a", "a"], k=2) == 1.0
+
+
+def test_calibrate_picks_lowest_threshold_with_precision():
+    top = np.array([0.9, 0.8, 0.7, 0.6, 0.5])
+    ok = np.array([True, True, False, False, False])
+    assert calibrate(top, ok, precision=0.6) == 0.7
+
+
+def test_attention_counts_campaign_once_by_type():
+    m = pd.DataFrame({"comment_id": ["c1", "c2", "c3", "c3"], "para_id": ["p1", "p1", "p1", "p2"]})
+    c = pd.DataFrame({"comment_id": ["c1", "c2", "c3"], "campaign": ["k1", "k1", "k2"],
+                      "ctype": ["individual", "individual", "advocacy"], "dup_count": [5, 1, 1]})
+    a = attention(m, c, ["p1", "p2", "p3"]).set_index("para_id")
+    assert a.loc["p1", "attention"] == 2 and a.loc["p1", "att_individual"] == 1 and a.loc["p1", "att_advocacy"] == 1
+    assert a.loc["p1", "people"] == 7
+    assert a.loc["p3", "attention"] == 0
