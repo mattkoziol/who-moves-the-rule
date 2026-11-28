@@ -1,4 +1,5 @@
 import re
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,18 @@ def chunks(text: str, size: int = 1200, overlap: int = 200) -> list[str]:
         return []
     step = size - overlap
     return [text[i:i + size] for i in range(0, max(len(text) - overlap, 1), step)]
+
+
+def comment_chunks(text: str, cap: int = 300_000, size: int = 1200, overlap: int = 200) -> list[str]:
+    """Chunks of the first `cap` characters, skipping chunks that repeat earlier ones (petition copies)."""
+    seen, out = set(), []
+    for ch in chunks(text[:cap], size, overlap):
+        w = re.findall(r"[a-z]+", ch.lower())[1:-1]
+        key = tuple(sorted({zlib.crc32(" ".join(w[i:i + 3]).encode()) for i in range(len(w) - 2)})[:8])
+        if key not in seen:
+            seen.add(key)
+            out.append(ch)
+    return out
 
 
 def citations(text: str, num: str, known: set[str]) -> set[str]:
@@ -51,12 +64,12 @@ def calibrate(top: np.ndarray, correct: np.ndarray, precision: float = 0.5) -> f
 
 def attention(matches: pd.DataFrame, comments: pd.DataFrame, para_ids: list[str]) -> pd.DataFrame:
     c = comments.set_index("comment_id")
-    camp_type = (comments.sort_values("dup_count", ascending=False).drop_duplicates("campaign")
-                 .set_index("campaign")["ctype"])
+    camp_type = (comments.sort_values("dup_count", ascending=False).drop_duplicates("commenter")
+                 .set_index("commenter")["ctype"])
     m = matches[["comment_id", "para_id"]].drop_duplicates()
-    m = m.assign(campaign=c.loc[m.comment_id, "campaign"].values, people=c.loc[m.comment_id, "dup_count"].values)
-    m["ctype"] = camp_type.loc[m.campaign].values
-    camp = m.drop_duplicates(["para_id", "campaign"])
+    m = m.assign(commenter=c.loc[m.comment_id, "commenter"].values, people=c.loc[m.comment_id, "dup_count"].values)
+    m["ctype"] = camp_type.loc[m.commenter].values
+    camp = m.drop_duplicates(["para_id", "commenter"])
     out = pd.DataFrame({"para_id": para_ids}).set_index("para_id")
     out["attention"] = camp.groupby("para_id").size()
     for t in TYPES:

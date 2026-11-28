@@ -40,6 +40,12 @@ def looks_like_org(name: str) -> bool:
     return len(words) == 1 or len(words) > 4
 
 
+def org_key(name: str) -> str:
+    t = re.sub(r"[\(\[]\s*(part|batch|attachment|volume|vol\.?)\s*\d+\s*(of\s*\d+)?\s*[\)\]]", " ", name, flags=re.I)
+    t = re.sub(r"\b(appendix|appendices|attachments?|exhibits?|supplemental|supplement)\b", " ", t, flags=re.I)
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", t.lower()).split())
+
+
 def clean_text(raw: str) -> str:
     t = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", raw or "")).replace("\xa0", " ").split())
     return "" if BOILERPLATE.match(t) else t

@@ -33,9 +33,18 @@ def test_calibrate_picks_lowest_threshold_with_precision():
 
 def test_attention_counts_campaign_once_by_type():
     m = pd.DataFrame({"comment_id": ["c1", "c2", "c3", "c3"], "para_id": ["p1", "p1", "p1", "p2"]})
-    c = pd.DataFrame({"comment_id": ["c1", "c2", "c3"], "campaign": ["k1", "k1", "k2"],
+    c = pd.DataFrame({"comment_id": ["c1", "c2", "c3"], "commenter": ["k1", "k1", "k2"],
                       "ctype": ["individual", "individual", "advocacy"], "dup_count": [5, 1, 1]})
     a = attention(m, c, ["p1", "p2", "p3"]).set_index("para_id")
     assert a.loc["p1", "attention"] == 2 and a.loc["p1", "att_individual"] == 1 and a.loc["p1", "att_advocacy"] == 1
     assert a.loc["p1", "people"] == 7
     assert a.loc["p3", "attention"] == 0
+
+
+def test_comment_chunks_drop_repeats_and_cap():
+    from match import comment_chunks
+    letter = "Dear Administrator Regan, I support strong standards for clean cars and trucks now. " * 14
+    text = (letter[:1000] + " Signed, Person ") * 50
+    c = comment_chunks(text, cap=300_000)
+    assert len(c) < 5
+    assert len(comment_chunks("y" * 1_000_000, cap=300_000)) <= 300

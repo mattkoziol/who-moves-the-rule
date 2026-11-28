@@ -29,3 +29,13 @@ def test_campaigns_group_near_duplicates():
              "frequency and laboratory capacity for small systems in rural areas." * 3, ""]
     ids = campaigns(texts)
     assert ids[0] == ids[1] and ids[2] != ids[0] and ids[3] not in (ids[0], ids[2])
+
+
+def test_org_key_merges_multipart_submissions():
+    from comments import org_key
+    a = org_key("Earthjustice et al. Appendix (Part 2 of 4)")
+    assert a == org_key("Earthjustice et al. (Part 1 of 4)") == org_key("Earthjustice et al.")
+    assert org_key("Environmental and Public Health Organizations [Batch 4 of 20]") == \
+        org_key("Environmental and Public Health Organizations (Batch 13 of 20)")
+    assert org_key("California Air Resources Board (CARB) (Part 1 of 5)") == org_key("California Air Resources Board (CARB)")
+    assert org_key("Sierra Club") != org_key("Earthjustice")
