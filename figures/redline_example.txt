@@ -1,1 +1,2 @@
-PFAS rule, § 141.XX: kept 66% of its wording (rewritten). Cited by 6 commenters by section; 61 commenters' wording matched.
+redline_example: PFAS rule, § 141.XX: kept 66% of its wording (rewritten). Cited by 6 commenters by section number; 61 commenters' wording matched it.
+redline_example_slide: PFAS rule, § 141.XX: kept 63% of its wording (rewritten). Cited by 6 commenters by section number; 71 commenters' wording matched it.

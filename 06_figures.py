@@ -198,77 +198,103 @@ ratio_chart("rewrite_ratios_slide", (12.6, 3.6), fs=14, slide=True)  # full-widt
 # 6. Sensitivity to where "rewritten" is drawn (slide: Case study / sensitivity) ----------------------------
 sens = pd.DataFrame([{"t": r["threshold"], **{f"{m}_{q}": r[m][q] for m in ("similarity", "citation")
                                             for q in ("rr", "lo", "hi")}} for r in res["sensitivity"]])
-fig, ax = plt.subplots(figsize=(7.5, 3.8))
-for m, color, band, lab in [("similarity", NAVY, NAVY_LIGHT, "Comment wording matched"),
-                            ("citation", GRAY, "#eceef1", "Section cited by number")]:
-    ax.fill_between(sens.t, sens[f"{m}_lo"], sens[f"{m}_hi"], color=band, alpha=0.55, lw=0)
-    ax.plot(sens.t, sens[f"{m}_rr"], color=color, lw=2.2, marker="o", ms=6, label=lab)
-ax.axhline(1, color=MUTED, lw=1, ls=(0, (4, 4)))
-ax.axvline(0.75, color=MUTED, lw=1, ls=":")
-ax.set_yscale("log")
-ax.set_ylim(0.6, 5.5)
-ax.text(0.753, 0.63, "cutoff used", fontsize=10.5, color=MUTED, va="bottom")
-ax.set_yticks([0.75, 1, 1.5, 2, 3, 4], ["0.75", "1", "1.5", "2", "3", "4"])
-ax.minorticks_off()
-ax.set_xticks(sens.t, [f"< {t:.0%}" for t in sens.t])
-ax.set_xlabel("“Rewritten” means less than this share of the wording survives")
-ax.set_ylabel("Rewritten how many times as often", color=MUTED)
-ax.tick_params(axis="y", colors=MUTED)
-ax.yaxis.grid(True, color=GRID)
-ax.set_axisbelow(True)
-ax.legend(frameon=False, loc="upper right", fontsize=11.5)
-save(fig, "threshold_sensitivity")
 
-# 7. What a rewrite looks like: a redline of one PFAS paragraph (slide: Case study) --------------------------
-ex = paras[(paras.rule == "pfas") & paras.revised & paras.best_final_text.ne("") & paras.n_chars.between(150, 700)
-           & paras.best_ratio.between(0.3, 0.72) & ~paras.text.str.startswith("[Table]")]
-ex = ex.sort_values(["cite_attention", "attention"], ascending=False).iloc[0]
-aw, bw = ex.text.split(), ex.best_final_text.split()
-tokens = []  # (word, kind) with kind in {"same", "del", "ins"}
-for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, aw, bw, autojunk=False).get_opcodes():
-    if op == "equal":
-        tokens += [(w, "same") for w in aw[i1:i2]]
-    if op in ("replace", "delete"):
-        tokens += [(w, "del") for w in aw[i1:i2]]
-    if op in ("replace", "insert"):
-        tokens += [(w, "ins") for w in bw[j1:j2]]
-W_IN, FS, LINE = 10.5, 15, 0.36  # figure width (inches), font size (pt), line height (inches)
-fig = plt.figure(figsize=(W_IN, 6))
-renderer = fig.canvas.get_renderer()
-probe = fig.text(0, 0, " ", fontsize=FS, family=SERIF)
-space = probe.get_window_extent(renderer).width / fig.dpi
-lines, cur, width = [], [], 0.0
-for w, kind in tokens:
-    probe.set_text(w)
-    ww = probe.get_window_extent(renderer).width / fig.dpi
-    if cur and width + ww > W_IN - 0.5:
-        lines.append(cur)
-        cur, width = [], 0.0
-    cur.append((w, kind, ww))
-    width += ww + space
-lines.append(cur)
-probe.remove()
-H = LINE * len(lines) + 0.3
-fig.set_size_inches(W_IN, H)
-for li, line in enumerate(lines):
-    x, yv = 0.25, H - 0.25 - li * LINE
-    for i, (w, kind, ww) in enumerate(line):
-        color = {"same": INK, "del": DEL_FG, "ins": INS_FG}[kind]
-        if kind != "same":
-            joins = i + 1 < len(line) and line[i + 1][1] == kind
-            fig.patches.append(matplotlib.patches.Rectangle(
-                ((x - 0.03) / W_IN, (yv - 0.09) / H), (ww + 0.06 + (space - 0.06 if joins else 0)) / W_IN, 0.3 / H,
-                transform=fig.transFigure, facecolor=DEL_BG if kind == "del" else INS_BG, edgecolor="none", zorder=0))
-        fig.text(x / W_IN, yv / H, w, fontsize=FS, family=SERIF, color=color, va="baseline", zorder=2)
-        if kind == "del":
-            fig.add_artist(matplotlib.lines.Line2D([x / W_IN, (x + ww) / W_IN], [(yv + 0.055) / H] * 2,
-                                                   color=DEL_FG, lw=1, transform=fig.transFigure))
-        if kind == "ins":
-            fig.add_artist(matplotlib.lines.Line2D([x / W_IN, (x + ww) / W_IN], [(yv - 0.06) / H] * 2,
-                                                   color=INS_FG, lw=1, transform=fig.transFigure))
-        x += ww + space
-save(fig, "redline_example")
-Path(OUT / "redline_example.txt").write_text(
-    f"PFAS rule, § {ex.section}: kept {ex.best_ratio:.0%} of its wording (rewritten). "
-    f"Cited by {int(ex.cite_attention)} commenters by section; {int(ex.attention)} commenters' wording matched.\n")
+
+def sensitivity_chart(name: str, figsize: tuple, fs: float = 12, slide: bool = False) -> None:
+    fig, ax = plt.subplots(figsize=figsize)
+    series = [("similarity", NAVY, NAVY_LIGHT, "Wording matched"), ("citation", GRAY, "#eceef1", "Section cited")]
+    for m, color, band, lab in series:
+        ax.fill_between(sens.t, sens[f"{m}_lo"], sens[f"{m}_hi"], color=band, alpha=0.55, lw=0)
+        ax.plot(sens.t, sens[f"{m}_rr"], color=color, lw=2.4, marker="o", ms=6.5, label=lab)
+        if slide:  # label each line at its right end instead of a legend
+            ax.text(sens.t.iloc[-1] + 0.008, sens[f"{m}_rr"].iloc[-1], lab, color=color, fontsize=fs - 1,
+                    va="center", fontweight="semibold")
+    ax.axhline(1, color=MUTED, lw=1, ls=(0, (4, 4)))
+    ax.axvline(0.75, color=MUTED, lw=1, ls=":")
+    ax.set_yscale("log")
+    ax.set_ylim(0.6, 5.5)
+    ax.text(0.753, 0.63, "cutoff used", fontsize=fs - 2, color=MUTED, va="bottom")
+    ax.set_yticks([0.75, 1, 1.5, 2, 3, 4], ["0.75", "1", "1.5", "2", "3", "4"], fontsize=fs - 1)
+    ax.minorticks_off()
+    ax.set_xticks(sens.t, [f"{t:.0%}" if slide else f"< {t:.0%}" for t in sens.t], fontsize=fs - 1)
+    if slide:
+        ax.set_xlim(sens.t.min() - 0.02, sens.t.max() + 0.12)
+    ax.set_xlabel("“Rewritten” = less than this share of wording kept" if slide else
+                  "“Rewritten” means less than this share of the wording survives", fontsize=fs - 1)
+    ax.set_ylabel("Rewritten how many times as often", color=MUTED, fontsize=fs - 1)
+    ax.tick_params(axis="y", colors=MUTED)
+    ax.yaxis.grid(True, color=GRID)
+    ax.set_axisbelow(True)
+    if not slide:
+        ax.legend(["Comment wording matched", "Section cited by number"], frameon=False, loc="upper right",
+                  fontsize=fs - 0.5)
+    save(fig, name)
+
+
+sensitivity_chart("threshold_sensitivity", (7.5, 3.8), fs=12)
+sensitivity_chart("threshold_sensitivity_slide", (7.6, 4.6), fs=17, slide=True)  # half-slide slot, ~800 px wide
+
+# 7. What a rewrite looks like: redlines of PFAS paragraphs (slide: Case study) -----------------------------
+def redline(a: str, b: str, name: str, w_in: float = 10.5, fs: float = 15) -> None:
+    """Word-level redline: struck red = removed from the proposal, underlined green = added in the final rule."""
+    aw, bw = a.split(), b.split()
+    tokens = []  # (word, kind) with kind in {"same", "del", "ins"}
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, aw, bw, autojunk=False).get_opcodes():
+        if op == "equal":
+            tokens += [(w, "same") for w in aw[i1:i2]]
+        if op in ("replace", "delete"):
+            tokens += [(w, "del") for w in aw[i1:i2]]
+        if op in ("replace", "insert"):
+            tokens += [(w, "ins") for w in bw[j1:j2]]
+    k = fs / 15  # vertical metrics scale with the type size
+    line_h = 0.36 * k
+    fig = plt.figure(figsize=(w_in, 6))
+    renderer = fig.canvas.get_renderer()
+    probe = fig.text(0, 0, " ", fontsize=fs, family=SERIF)
+    space = probe.get_window_extent(renderer).width / fig.dpi
+    lines, cur, width = [], [], 0.0
+    for w, kind in tokens:
+        probe.set_text(w)
+        ww = probe.get_window_extent(renderer).width / fig.dpi
+        if cur and width + ww > w_in - 0.5:
+            lines.append(cur)
+            cur, width = [], 0.0
+        cur.append((w, kind, ww))
+        width += ww + space
+    lines.append(cur)
+    probe.remove()
+    h = line_h * len(lines) + 0.3 * k
+    fig.set_size_inches(w_in, h)
+    for li, line in enumerate(lines):
+        x, yv = 0.25, h - 0.25 * k - li * line_h
+        for i, (w, kind, ww) in enumerate(line):
+            color = {"same": INK, "del": DEL_FG, "ins": INS_FG}[kind]
+            if kind != "same":
+                joins = i + 1 < len(line) and line[i + 1][1] == kind
+                fig.patches.append(matplotlib.patches.Rectangle(
+                    ((x - 0.03) / w_in, (yv - 0.09 * k) / h), (ww + 0.06 + (space - 0.06 if joins else 0)) / w_in,
+                    0.3 * k / h, transform=fig.transFigure, facecolor=DEL_BG if kind == "del" else INS_BG,
+                    edgecolor="none", zorder=0))
+            fig.text(x / w_in, yv / h, w, fontsize=fs, family=SERIF, color=color, va="baseline", zorder=2)
+            if kind == "del":
+                fig.add_artist(matplotlib.lines.Line2D([x / w_in, (x + ww) / w_in], [(yv + 0.055 * k) / h] * 2,
+                                                       color=DEL_FG, lw=1.2, transform=fig.transFigure))
+            if kind == "ins":
+                fig.add_artist(matplotlib.lines.Line2D([x / w_in, (x + ww) / w_in], [(yv - 0.06 * k) / h] * 2,
+                                                       color=INS_FG, lw=1.2, transform=fig.transFigure))
+            x += ww + space
+    save(fig, name)
+
+
+pfas = paras[(paras.rule == "pfas") & paras.revised & paras.best_final_text.ne("") & ~paras.text.str.startswith("[Table]")]
+notes = []
+for name, lo_n, hi_n, lo_r, w_in, fs in [("redline_example", 150, 700, 0.3, 10.5, 15),  # longer, for the report
+                                         ("redline_example_slide", 120, 330, 0.35, 7.6, 20)]:  # short, for a slide
+    ex = (pfas[pfas.n_chars.between(lo_n, hi_n) & pfas.best_ratio.between(lo_r, 0.72)]
+          .sort_values(["cite_attention", "attention"], ascending=False).iloc[0])
+    redline(ex.text, ex.best_final_text, name, w_in, fs)
+    notes.append(f"{name}: PFAS rule, § {ex.section}: kept {ex.best_ratio:.0%} of its wording (rewritten). "
+                 f"Cited by {int(ex.cite_attention)} commenters by section number; {int(ex.attention)} commenters' "
+                 "wording matched it.")
+Path(OUT / "redline_example.txt").write_text("\n".join(notes) + "\n")
 print((OUT / "redline_example.txt").read_text())
