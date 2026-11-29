@@ -11,18 +11,10 @@ st.set_page_config(page_title="Who Moves the Rule?", page_icon="⚖️", layout=
 
 INK, BLUE, GRID, MUTED = "#1b2430", "#2a78d6", "#e6e9ee", "#5b6675"
 BODY_FONT, HEAD_FONT = "Public Sans", "Source Serif 4"
-RULE_META = {  # short name, EPA office, proposed, final, official title
-    "pfas": ("PFAS in drinking water", "Water", "Mar 2023", "Apr 2024",
-             "PFAS National Primary Drinking Water Regulation"),
-    "vehicles": ("Cars and light trucks", "Air and Radiation", "May 2023", "Apr 2024",
-                 "Multi-Pollutant Emissions Standards for Model Years 2027 and Later Light-Duty and Medium-Duty Vehicles"),
-    "trucks": ("Heavy-duty trucks", "Air and Radiation", "Apr 2023", "Apr 2024",
-               "Greenhouse Gas Emissions Standards for Heavy-Duty Vehicles, Phase 3"),
-    "coal_ash": ("Coal ash ponds", "Land and Emergency Management", "May 2023", "May 2024",
-                 "Disposal of Coal Combustion Residuals From Electric Utilities; Legacy CCR Surface Impoundments"),
-    "methylene_chloride": ("Methylene chloride", "Chemical Safety", "May 2023", "May 2024",
-                           "Methylene Chloride; Regulation Under the Toxic Substances Control Act"),
-}
+from config import RULES as RULE_CONFIG  # noqa: E402
+
+RULE_META = {k: (r["short"], r["office"], pd.Timestamp(r["proposed_date"]).strftime("%b %Y"),
+                 pd.Timestamp(r["final_date"]).strftime("%b %Y"), r["title"]) for k, r in RULE_CONFIG.items()}
 RULES = {k: v[0] for k, v in RULE_META.items()}
 RULE_KEY = {v: k for k, v in RULES.items()}
 WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}

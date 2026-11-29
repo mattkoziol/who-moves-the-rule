@@ -42,6 +42,7 @@ reads rule text from the Federal Register API. No API key is needed.
 | `python3 03_match.py` | `data/matches.parquet`, `data/citations.parquet`, `data/match_eval.json`: matcher accuracy table (random, TF-IDF, embedding, combined, with spreads) and the comment-to-paragraph links |
 | `python3 04_analyze.py` | `data/results.json` and `data/para_results.parquet`: rewrite rates, rule-adjusted risk ratios by measure and commenter type, regressions, threshold sensitivity (all printed to the console) |
 | `python3 05_export.py` | `data/app/`: the tables every dashboard chart is drawn from |
+| `python3 06_figures.py` | `figures/`: every slide and report figure and table, as 300-dpi PNG and vector PDF (drawn from `data/app/`, so it runs without the raw data) |
 
 Each step is deterministic (fixed seeds; LLM calls at temperature 0 and cached). Tests: `python3 -m pytest`.
 

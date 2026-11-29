@@ -1,0 +1,261 @@
+"""Slide and report figures, drawn from the committed dashboard data (data/app/).
+
+python3 06_figures.py  ->  figures/<name>.png (300 dpi, for slides) and figures/<name>.pdf (vector, for the report)
+"""
+import difflib
+import json
+from pathlib import Path
+
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib import font_manager
+
+from config import RULES
+
+matplotlib.use("Agg")
+OUT = Path("figures")
+OUT.mkdir(exist_ok=True)
+
+# Source Sans 3 when its files are in fonts/ (SIL Open Font License); otherwise a close system sans.
+for f in Path("fonts").glob("*.ttf"):
+    font_manager.fontManager.addfont(str(f))
+SANS = ["Source Sans 3", "Helvetica Neue", "Arial", "DejaVu Sans"]
+SERIF = ["Charter", "Georgia", "DejaVu Serif"]
+INK, MUTED, GRID = "#1f2328", "#6b7280", "#e5e7eb"
+NAVY, NAVY_LIGHT, GRAY = "#1f3a5f", "#b9c6d8", "#9aa3af"
+DEL_FG, DEL_BG, INS_FG, INS_BG = "#9b2c2c", "#f6dede", "#1f5f37", "#dcefe2"
+
+plt.rcParams.update({
+    "font.family": "sans-serif", "font.sans-serif": SANS, "font.size": 13, "text.color": INK,
+    "axes.edgecolor": GRID, "axes.labelcolor": MUTED, "axes.labelsize": 12, "axes.linewidth": 1,
+    "xtick.color": MUTED, "ytick.color": INK, "xtick.labelsize": 12, "ytick.labelsize": 13,
+    "axes.spines.top": False, "axes.spines.right": False, "savefig.facecolor": "white", "pdf.fonttype": 42,
+})
+
+res = json.loads(Path("data/app/results.json").read_text())
+paras = pd.read_parquet("data/app/paragraphs.parquet")
+comments = pd.read_parquet("data/app/comments.parquet")
+ORDER = list(RULES)  # rule order used everywhere
+SHORT = {k: RULES[k]["short"] for k in ORDER}
+
+
+def save(fig, name: str) -> None:
+    fig.savefig(OUT / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.15)
+    fig.savefig(OUT / f"{name}.pdf", bbox_inches="tight", pad_inches=0.15)
+    plt.close(fig)
+    print("wrote", OUT / f"{name}.png")
+
+
+def ruled_table(rows: list[list[str]], header: list[str], name: str, align: list[str], bold=None,
+                col_w: list[float] | None = None, width: float = 12.5) -> None:
+    """A booktabs-style table: rules above and below the header and at the bottom, no cell borders."""
+    bold = bold or set()
+    n = len(rows)
+    row_h = 0.42
+    fig = plt.figure(figsize=(width, row_h * (n + 1) + 0.3))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(n + 1.2, -0.2)
+    ax.axis("off")
+    col_w = col_w or [1 / len(header)] * len(header)
+    xs = np.cumsum([0] + col_w[:-1])
+
+    def put(r, c, text, weight="normal", color=INK):
+        x = xs[c] + (col_w[c] - 0.01 if align[c] == "right" else 0.005)
+        ax.text(x, r + 0.5, text, ha=align[c], va="center", fontsize=13.5, fontweight=weight, color=color)
+
+    for c, h in enumerate(header):
+        put(0, c, h, "semibold", MUTED)
+    for r, row in enumerate(rows, 1):
+        for c, v in enumerate(row):
+            put(r, c, v, "bold" if (r - 1, c) in bold else "normal")
+    for y, lw in [(0.05, 1.4), (1.0, 0.8), (n + 1, 1.4)]:
+        ax.plot([0, 1], [y, y], color=INK, lw=lw)
+    save(fig, name)
+
+
+# 1. The five rules (slide: Data) ------------------------------------------------------------------
+people = comments.groupby("rule").dup_count.sum()
+filings = comments.groupby("rule").size()
+distinct = comments.groupby("rule").commenter.nunique()
+sim = res["measures"]["similarity"]
+rows = [[SHORT[k], RULES[k]["office"],
+         f"{pd.Timestamp(RULES[k]['proposed_date']):%b %Y} – {pd.Timestamp(RULES[k]['final_date']):%b %Y}",
+         f"{sim[k]['n']:,}", f"{filings[k]:,}", f"{distinct[k]:,}", f"{people[k]:,}"] for k in ORDER]
+rows.append(["All five", "", "", f"{sum(sim[k]['n'] for k in ORDER):,}", f"{filings.sum():,}",
+             f"{comments.commenter.nunique():,}", f"{people.sum():,}"])
+ruled_table(rows, ["Rule", "EPA office", "Proposed – final", "Paragraphs", "Filings", "Distinct commenters", "People"],
+            "rules_table", ["left", "left", "left", "right", "right", "right", "right"],
+            bold={(len(rows) - 1, c) for c in range(7)}, col_w=[0.17, 0.25, 0.16, 0.09, 0.08, 0.16, 0.09])
+
+# 2. Who the "people" are: mass campaigns vs everyone else (slide: Data analysis) ----------------------
+camp = comments[comments.is_campaign].groupby("rule").dup_count.sum().reindex(ORDER, fill_value=0)
+other = people.reindex(ORDER) - camp
+fig, ax = plt.subplots(figsize=(8.5, 3.6))
+y = np.arange(len(ORDER))[::-1]
+ax.barh(y, camp / 1000, color=NAVY, height=0.6, label="Signed a mass-campaign letter")
+ax.barh(y, other / 1000, left=camp / 1000, color=NAVY_LIGHT, height=0.6, label="Filed on their own")
+for yi, k in zip(y, ORDER):
+    ax.text(people[k] / 1000 + 2, yi, f"{distinct[k]:,} distinct commenters", va="center", fontsize=11.5, color=MUTED)
+ax.set_yticks(y, [SHORT[k] for k in ORDER])
+ax.set_xlabel("People who commented (thousands)")
+ax.set_xlim(0, people.max() / 1000 * 1.38)
+ax.xaxis.grid(True, color=GRID)
+ax.set_axisbelow(True)
+ax.spines["left"].set_visible(False)
+ax.tick_params(axis="y", length=0)
+ax.legend(loc="lower right", frameon=False, fontsize=11.5)
+save(fig, "people_vs_commenters")
+
+# 3. How much of each proposal was rewritten (slide: Data analysis) --------------------------------------
+rates = pd.DataFrame([{"rule": SHORT[k], **sim[k]["revision_rate"]} for k in ORDER]).sort_values("rate")
+fig, ax = plt.subplots(figsize=(7.5, 3.4))
+yy = np.arange(len(rates))
+ax.barh(yy, rates.rate, color=NAVY_LIGHT, height=0.58)
+ax.errorbar(rates.rate, yy, xerr=[rates.rate - rates.lo, rates.hi - rates.rate], fmt="none", ecolor=NAVY,
+            elinewidth=1.6, capsize=0)
+for yi, (r, hi) in enumerate(zip(rates.rate, rates.hi)):
+    ax.text(hi + 0.015, yi, f"{r:.0%}", va="center", fontsize=12.5, color=INK)
+ax.set_yticks(yy, rates.rule)
+ax.set_xlim(0, 0.8)
+ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+ax.set_xlabel("Share of proposed paragraphs rewritten (lines: 95% range)")
+ax.xaxis.grid(True, color=GRID)
+ax.set_axisbelow(True)
+ax.spines["left"].set_visible(False)
+ax.tick_params(axis="y", length=0)
+save(fig, "rewrite_share")
+
+# 4. Matcher accuracy vs baselines (slide: Main results) --------------------------------------------------
+ev = res["match_eval"]
+METHODS = [("random", "Random pick"), ("tfidf", "Keyword (TF-IDF)"), ("embedding", "Meaning (embedding)"),
+           ("hybrid", "Combined")]
+rows, bold = [], set()
+for i, k in enumerate(ORDER):
+    accs = [ev[k][m]["acc@1"] for m, _ in METHODS]
+    best = max(accs)
+    rows.append([SHORT[k]] + [f"{a:.2f} ± {ev[k][m + '_sd']['acc@1']:.2f}" for a, (m, _) in zip(accs, METHODS)]
+                + [f"{ev[k]['n_labeled_chunks']} / {ev[k]['n_labeled_comments']}"])
+    bold |= {(i, j + 1) for j, a in enumerate(accs) if a == best}
+ruled_table(rows, ["Rule"] + [lab for _, lab in METHODS] + ["Passages / comments"], "matcher_accuracy",
+            ["left", "right", "right", "right", "right", "right"], bold=bold,
+            col_w=[0.21, 0.14, 0.16, 0.18, 0.13, 0.18])
+
+# 5. Were commented paragraphs rewritten more often? (slide: Main results) ---------------------------------
+PANELS = [("similarity", "Comment wording matched the paragraph"), ("citation", "Comment cited the section number")]
+labels = ["All five rules\n(within-rule comparison)"] + [SHORT[k] for k in ORDER]
+keys = ["all"] + ORDER
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
+LO, HI = 0.25, 8
+for ax, (m, title) in zip(axes, PANELS):
+    yv = np.arange(len(keys))[::-1]
+    for yi, k in zip(yv, keys):
+        v = res["measures"][m][k].get("rr_any_vs_none")
+        if not v:
+            ax.text(1, yi, "not estimable: almost every paragraph had commenters", ha="center", va="center",
+                    fontsize=10.5, color=GRAY, style="italic", bbox=dict(facecolor="white", edgecolor="none", pad=2))
+            continue
+        lo, hi = max(v["lo"], LO), min(v["hi"], HI)
+        pooled = k == "all"
+        color = NAVY if (v["lo"] > 1 or v["hi"] < 1) else GRAY
+        ax.plot([lo, hi], [yi, yi], color=color, lw=2.6 if pooled else 2, solid_capstyle="butt")
+        if v["hi"] > HI:
+            ax.annotate("", xy=(HI * 1.04, yi), xytext=(HI * 0.86, yi),
+                        arrowprops=dict(arrowstyle="-|>", color=color, lw=2))
+        ax.plot(v["rr"], yi, "D" if pooled else "o", color=color, ms=9 if pooled else 7.5, mec="white", mew=1.2)
+        ax.text(min(v["hi"], HI) * (1.25 if v["hi"] > HI else 1.08), yi, f"{v['rr']:.2f}×", ha="left", va="center",
+                fontsize=11, color=color, fontweight="semibold" if pooled else "normal")
+    ax.axvline(1, color=MUTED, lw=1, ls=(0, (4, 4)))
+    ax.set_xscale("log")
+    ax.set_xlim(LO, HI * 2.1)
+    ax.set_xticks([0.25, 0.5, 1, 2, 4, 8], ["0.25", "0.5", "1", "2", "4", "8"])
+    ax.minorticks_off()
+    ax.set_xlabel("Rewritten how many times as often\n(with vs. without commenters; 95% range)")
+    ax.set_title(title, loc="left", fontsize=13.5, fontweight="semibold", color=INK, pad=10)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    ax.set_ylim(-0.6, len(keys) - 0.4)
+axes[0].set_yticks(np.arange(len(keys))[::-1], labels)
+axes[0].get_yticklabels()[0].set_fontweight("semibold")
+fig.tight_layout(w_pad=3)
+save(fig, "rewrite_ratios")
+
+# 6. Sensitivity to where "rewritten" is drawn (slide: Case study / sensitivity) ----------------------------
+sens = pd.DataFrame([{"t": r["threshold"], **{f"{m}_{q}": r[m][q] for m in ("similarity", "citation")
+                                            for q in ("rr", "lo", "hi")}} for r in res["sensitivity"]])
+fig, ax = plt.subplots(figsize=(7.5, 3.8))
+for m, color, band, lab in [("similarity", NAVY, NAVY_LIGHT, "Comment wording matched"),
+                            ("citation", GRAY, "#eceef1", "Section cited by number")]:
+    ax.fill_between(sens.t, sens[f"{m}_lo"], sens[f"{m}_hi"], color=band, alpha=0.55, lw=0)
+    ax.plot(sens.t, sens[f"{m}_rr"], color=color, lw=2.2, marker="o", ms=6, label=lab)
+ax.axhline(1, color=MUTED, lw=1, ls=(0, (4, 4)))
+ax.axvline(0.75, color=MUTED, lw=1, ls=":")
+ax.set_yscale("log")
+ax.set_ylim(0.6, 5.5)
+ax.text(0.753, 0.63, "cutoff used", fontsize=10.5, color=MUTED, va="bottom")
+ax.set_yticks([0.75, 1, 1.5, 2, 3, 4], ["0.75", "1", "1.5", "2", "3", "4"])
+ax.minorticks_off()
+ax.set_xticks(sens.t, [f"< {t:.0%}" for t in sens.t])
+ax.set_xlabel("“Rewritten” means less than this share of the wording survives")
+ax.set_ylabel("Rewritten how many times as often", color=MUTED)
+ax.tick_params(axis="y", colors=MUTED)
+ax.yaxis.grid(True, color=GRID)
+ax.set_axisbelow(True)
+ax.legend(frameon=False, loc="upper right", fontsize=11.5)
+save(fig, "threshold_sensitivity")
+
+# 7. What a rewrite looks like: a redline of one PFAS paragraph (slide: Case study) --------------------------
+ex = paras[(paras.rule == "pfas") & paras.revised & paras.best_final_text.ne("") & paras.n_chars.between(150, 700)
+           & paras.best_ratio.between(0.3, 0.72) & ~paras.text.str.startswith("[Table]")]
+ex = ex.sort_values(["cite_attention", "attention"], ascending=False).iloc[0]
+aw, bw = ex.text.split(), ex.best_final_text.split()
+tokens = []  # (word, kind) with kind in {"same", "del", "ins"}
+for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, aw, bw, autojunk=False).get_opcodes():
+    if op == "equal":
+        tokens += [(w, "same") for w in aw[i1:i2]]
+    if op in ("replace", "delete"):
+        tokens += [(w, "del") for w in aw[i1:i2]]
+    if op in ("replace", "insert"):
+        tokens += [(w, "ins") for w in bw[j1:j2]]
+W_IN, FS, LINE = 10.5, 15, 0.36  # figure width (inches), font size (pt), line height (inches)
+fig = plt.figure(figsize=(W_IN, 6))
+renderer = fig.canvas.get_renderer()
+probe = fig.text(0, 0, " ", fontsize=FS, family=SERIF)
+space = probe.get_window_extent(renderer).width / fig.dpi
+lines, cur, width = [], [], 0.0
+for w, kind in tokens:
+    probe.set_text(w)
+    ww = probe.get_window_extent(renderer).width / fig.dpi
+    if cur and width + ww > W_IN - 0.5:
+        lines.append(cur)
+        cur, width = [], 0.0
+    cur.append((w, kind, ww))
+    width += ww + space
+lines.append(cur)
+probe.remove()
+H = LINE * len(lines) + 0.3
+fig.set_size_inches(W_IN, H)
+for li, line in enumerate(lines):
+    x, yv = 0.25, H - 0.25 - li * LINE
+    for i, (w, kind, ww) in enumerate(line):
+        color = {"same": INK, "del": DEL_FG, "ins": INS_FG}[kind]
+        if kind != "same":
+            joins = i + 1 < len(line) and line[i + 1][1] == kind
+            fig.patches.append(matplotlib.patches.Rectangle(
+                ((x - 0.03) / W_IN, (yv - 0.09) / H), (ww + 0.06 + (space - 0.06 if joins else 0)) / W_IN, 0.3 / H,
+                transform=fig.transFigure, facecolor=DEL_BG if kind == "del" else INS_BG, edgecolor="none", zorder=0))
+        fig.text(x / W_IN, yv / H, w, fontsize=FS, family=SERIF, color=color, va="baseline", zorder=2)
+        if kind == "del":
+            fig.add_artist(matplotlib.lines.Line2D([x / W_IN, (x + ww) / W_IN], [(yv + 0.055) / H] * 2,
+                                                   color=DEL_FG, lw=1, transform=fig.transFigure))
+        if kind == "ins":
+            fig.add_artist(matplotlib.lines.Line2D([x / W_IN, (x + ww) / W_IN], [(yv - 0.06) / H] * 2,
+                                                   color=INS_FG, lw=1, transform=fig.transFigure))
+        x += ww + space
+save(fig, "redline_example")
+Path(OUT / "redline_example.txt").write_text(
+    f"PFAS rule, § {ex.section}: kept {ex.best_ratio:.0%} of its wording (rewritten). "
+    f"Cited by {int(ex.cite_attention)} commenters by section; {int(ex.attention)} commenters' wording matched.\n")
+print((OUT / "redline_example.txt").read_text())
