@@ -17,19 +17,32 @@ publication (older dockets also hold comments on other actions).
 
 ## Dashboard
 
-`python -m streamlit run streamlit_app.py` (reads only `data/app/`, committed).
+`pip install -r requirements.txt` then `python -m streamlit run streamlit_app.py`. The app reads only `data/app/`,
+which is committed, so it runs without rebuilding anything.
 
-## Pipeline
+## Reproduce the pipeline
 
-| Step | Output |
+Setup (macOS; Python 3.12+):
+
+```bash
+pip install -r requirements-pipeline.txt
+swiftc tools/ocr.swift -o tools/ocr          # OCR for scanned PDFs (macOS Vision)
+ollama pull llama3.1:8b && ollama pull nomic-embed-text   # Ollama must be running for steps 02-03
+```
+
+Raw data (about 3 GB of comment JSON and attachments, streamed to text) is not committed; `fetch.py` downloads it
+from the public [Mirrulations](https://mirrulations.s3.amazonaws.com) mirror of Regulations.gov, and `01_rules.py`
+reads rule text from the Federal Register API. No API key is needed.
+
+| Command | Produces |
 |---|---|
-| `python3 fetch.py` (optionally rule keys, e.g. `trucks coal_ash`) | comment JSON + attachment text (comments inside the window), OCR for scans, from the public Mirrulations S3 mirror into `data/raw/` |
-| `python3 01_rules.py` | `data/paragraphs.parquet`: each proposed rule paragraph, its closest final paragraph, similarity, revised flag |
-| `python3 02_comments.py` | `data/comments.parquet`: submitter, form-letter campaigns, merged multi-part filings, commenter type (llama3.1:8b via Ollama, cached in `data/llm_cache.jsonl`) |
-| `python3 03_match.py` | `data/matches.parquet`, `data/citations.parquet`, `data/match_eval.json`: comment chunks matched to paragraphs (TF-IDF + nomic-embed-text), evaluated against section citations |
-| `python3 04_analyze.py` | `data/results.json`: revision rates with bootstrap CIs, risk ratios (Mantel-Haenszel across rules), logistic odds ratios |
-| `python3 05_export.py` | `data/app/`: slim tables for the dashboard |
+| `python3 fetch.py` (or rule keys, e.g. `trucks coal_ash`) | `data/raw/`: comment JSON and attachment text for comments inside each rule's window, OCR for scans |
+| `python3 01_rules.py` | `data/paragraphs.parquet`: each proposed paragraph or table, its closest final text, similarity, rewritten flag |
+| `python3 02_comments.py` | `data/comments.parquet`: submitter, form-letter groups, merged multi-part filings, commenter type (llama3.1:8b, cached in `data/llm_cache.jsonl`; reviewed corrections in `data/type_overrides.csv`) |
+| `python3 03_match.py` | `data/matches.parquet`, `data/citations.parquet`, `data/match_eval.json`: matcher accuracy table (random, TF-IDF, embedding, combined, with spreads) and the comment-to-paragraph links |
+| `python3 04_analyze.py` | `data/results.json` and `data/para_results.parquet`: rewrite rates, rule-adjusted risk ratios by measure and commenter type, regressions, threshold sensitivity (all printed to the console) |
+| `python3 05_export.py` | `data/app/`: the tables every dashboard chart is drawn from |
 
-Steps 2–3 need Ollama running locally with `llama3.1:8b` and `nomic-embed-text`. Tests: `python3 -m pytest`.
+Each step is deterministic (fixed seeds; LLM calls at temperature 0 and cached). Tests: `python3 -m pytest`.
 
-Design and plan: `docs/`.
+Design notes: `docs/`.
