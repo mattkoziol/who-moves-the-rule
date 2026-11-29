@@ -41,8 +41,8 @@ ORDER = list(RULES)  # rule order used everywhere
 SHORT = {k: RULES[k]["short"] for k in ORDER}
 
 
-def save(fig, name: str) -> None:
-    fig.savefig(OUT / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.15)
+def save(fig, name: str, dpi: int = 300) -> None:
+    fig.savefig(OUT / f"{name}.png", dpi=dpi, bbox_inches="tight", pad_inches=0.15)
     fig.savefig(OUT / f"{name}.pdf", bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
     print("wrote", OUT / f"{name}.png")
@@ -298,3 +298,126 @@ for name, lo_n, hi_n, lo_r, w_in, fs in [("redline_example", 150, 700, 0.3, 10.5
                  "wording matched it.")
 Path(OUT / "redline_example.txt").write_text("\n".join(notes) + "\n")
 print((OUT / "redline_example.txt").read_text())
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Slide versions. Sized in slide pixels (1920 x 1080 slide): figure inches = pixels / 72, so a 40-pt label is 40 px
+# on the slide, the size 20-pt text has on a standard 13.3-inch slide (the course minimum). Placed at the stated
+# pixel width in Canva. Short rule names keep labels legible at that size.
+SLIDE_PT = 40
+TINY = {"pfas": "PFAS", "vehicles": "Cars", "trucks": "Trucks", "coal_ash": "Coal ash",
+        "methylene_chloride": "Methylene chloride"}
+OFFICE = {"pfas": "Water", "vehicles": "Air", "trucks": "Air", "coal_ash": "Land & Emergency",
+          "methylene_chloride": "Chemical Safety"}
+
+
+def px(w: int, h: int) -> tuple[float, float]:
+    return w / 72, h / 72
+
+
+def slide_axes_style(ax):
+    ax.tick_params(labelsize=SLIDE_PT, length=0, pad=10)
+    ax.xaxis.label.set_size(SLIDE_PT)
+    ax.yaxis.label.set_size(SLIDE_PT)
+
+
+# Data slide: the five rules (1640 px wide)
+rows = [[TINY[k], OFFICE[k], f"{sim[k]['n']:,}", f"{distinct[k]:,}", f"{people[k]:,}"] for k in ORDER]
+rows.append(["All five", "", f"{sum(sim[k]['n'] for k in ORDER):,}", f"{comments.commenter.nunique():,}",
+             f"{people.sum():,}"])
+ruled_table(rows, ["Rule", "EPA office", "Paragraphs", "Commenters", "People"], "slide_rules_table",
+            ["left", "left", "right", "right", "right"], bold={(len(rows) - 1, c) for c in range(5)},
+            col_w=[0.24, 0.24, 0.18, 0.19, 0.15], width=1640 / 72, row_h=64 / 72, fs=SLIDE_PT)
+
+# Data-analysis slide: who the "people" are (860 x 620 px)
+share = camp / people.reindex(ORDER)
+fig, ax = plt.subplots(figsize=px(860, 620))
+yy = np.arange(len(ORDER))[::-1]
+ax.barh(yy, camp / 1000, color=NAVY, height=0.62, label="campaign letters")
+ax.barh(yy, other / 1000, left=camp / 1000, color=NAVY_LIGHT, height=0.62, label="own filings")
+for yi, k in zip(yy, ORDER):
+    ax.text(people[k] / 1000 + 3, yi, f"{share[k]:.0%}", va="center", fontsize=SLIDE_PT, color=INK)
+ax.set_yticks(yy, [TINY[k].replace(" chloride", "\nchloride") for k in ORDER])
+ax.set_xlim(0, people.max() / 1000 * 1.32)
+ax.set_xticks([0, 50, 100])
+ax.set_xlabel("People who commented (thousands)")
+ax.spines["left"].set_visible(False)
+ax.xaxis.grid(True, color=GRID)
+ax.set_axisbelow(True)
+slide_axes_style(ax)
+ax.legend(loc="lower right", frameon=False, fontsize=SLIDE_PT, handlelength=1, borderaxespad=0)
+save(fig, "slide_people_vs_commenters", dpi=144)
+
+# Results slide: matcher accuracy table (1640 px wide)
+rows, bold = [], set()
+for i, k in enumerate(ORDER):
+    accs = [ev[k][m]["acc@1"] for m, _ in METHODS]
+    rows.append([TINY[k]] + [f"{a:.2f} ± {ev[k][m + '_sd']['acc@1']:.2f}" for a, (m, _) in zip(accs, METHODS)])
+    bold |= {(i, j + 1) for j, a in enumerate(accs) if a == max(accs)}
+ruled_table(rows, ["First guess right", "Random", "Keyword", "Meaning", "Combined"], "slide_matcher_accuracy",
+            ["left", "right", "right", "right", "right"], bold=bold, col_w=[0.28, 0.18, 0.18, 0.18, 0.18],
+            width=1640 / 72, row_h=62 / 72, fs=SLIDE_PT)
+
+# Results slide: were commented paragraphs rewritten more often? (1640 x 540 px)
+keys = ["all"] + ORDER
+labels = ["All five rules"] + [TINY[k] for k in ORDER]
+fig, axes = plt.subplots(1, 2, figsize=px(1640, 540), sharey=True)
+for ax, (m, title) in zip(axes, [("similarity", "Wording matched"), ("citation", "Section cited")]):
+    yv = np.arange(len(keys))[::-1]
+    for yi, k in zip(yv, keys):
+        v = res["measures"][m][k].get("rr_any_vs_none")
+        if not v:
+            ax.text(1, yi, "n/a", ha="center", va="center", fontsize=SLIDE_PT, color=GRAY, style="italic",
+                    bbox=dict(facecolor="white", edgecolor="none", pad=1))
+            continue
+        color = NAVY if (v["lo"] > 1 or v["hi"] < 1) else GRAY
+        lo, hi = max(v["lo"], LO), min(v["hi"], HI)
+        ax.plot([lo, hi], [yi, yi], color=color, lw=5, solid_capstyle="butt")
+        if v["hi"] > HI:
+            ax.annotate("", xy=(HI * 1.06, yi), xytext=(HI * 0.8, yi), arrowprops=dict(arrowstyle="-|>", color=color,
+                                                                                     lw=4, mutation_scale=40))
+        ax.plot(v["rr"], yi, "D" if k == "all" else "o", color=color, ms=22, mec="white", mew=2)
+        ax.text(min(v["hi"], HI) * (1.3 if v["hi"] > HI else 1.1), yi, f"{v['rr']:.1f}×", va="center",
+                fontsize=SLIDE_PT, color=color, fontweight="bold" if k == "all" else "normal")
+    ax.axvline(1, color=MUTED, lw=2, ls=(0, (6, 6)))
+    ax.set_xscale("log")
+    ax.set_xlim(LO, HI * 2.6)
+    ax.set_xticks([0.25, 1, 4], ["0.25", "1", "4"])
+    ax.minorticks_off()
+    ax.set_xlabel("× as often (95% range)")
+    ax.set_title(title, loc="left", fontsize=SLIDE_PT, fontweight="bold", color=INK, pad=14)
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(-0.6, len(keys) - 0.4)
+    slide_axes_style(ax)
+axes[0].set_yticks(np.arange(len(keys))[::-1], labels)
+axes[0].get_yticklabels()[0].set_fontweight("bold")
+fig.tight_layout(w_pad=2)
+save(fig, "slide_rewrite_ratios", dpi=144)
+
+# Case-study slide: sensitivity to the rewrite cutoff (800 x 560 px)
+fig, ax = plt.subplots(figsize=px(800, 560))
+for m, color, band in [("similarity", NAVY, NAVY_LIGHT), ("citation", GRAY, "#eceef1")]:
+    ax.fill_between(sens.t, sens[f"{m}_lo"], sens[f"{m}_hi"], color=band, alpha=0.55, lw=0)
+    ax.plot(sens.t, sens[f"{m}_rr"], color=color, lw=5, marker="o", ms=14)
+# labels in clear space: wording matched above its band, section cited below the 1x line
+ax.text(0.905, 4.6, "wording matched", ha="right", va="center", fontsize=SLIDE_PT, color=NAVY, fontweight="bold")
+ax.text(0.905, 0.62, "section cited", ha="right", va="center", fontsize=SLIDE_PT, color=GRAY, fontweight="bold")
+ax.axhline(1, color=MUTED, lw=2, ls=(0, (6, 6)))
+ax.axvline(0.75, color=MUTED, lw=2, ls=":")
+ax.text(0.755, 3.3, "used", fontsize=SLIDE_PT, color=MUTED, va="center")
+ax.set_yscale("log")
+ax.set_ylim(0.52, 5.8)
+ax.set_yticks([1, 2, 4], ["1×", "2×", "4×"])
+ax.minorticks_off()
+ax.set_xticks([0.6, 0.7, 0.8, 0.9], ["60%", "70%", "80%", "90%"])
+ax.set_xlim(0.58, 0.92)
+ax.set_xlabel("“Rewritten” cutoff (wording kept)")
+ax.yaxis.grid(True, color=GRID)
+ax.set_axisbelow(True)
+slide_axes_style(ax)
+save(fig, "slide_threshold_sensitivity", dpi=144)
+
+# Case-study slide: the short redline at slide size (800 px wide)
+ex = (pfas[pfas.n_chars.between(120, 330) & pfas.best_ratio.between(0.35, 0.72)]
+      .sort_values(["cite_attention", "attention"], ascending=False).iloc[0])
+redline(ex.text, ex.best_final_text, "slide_redline", w_in=800 / 72, fs=SLIDE_PT)
