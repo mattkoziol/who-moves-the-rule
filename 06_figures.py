@@ -421,3 +421,43 @@ save(fig, "slide_threshold_sensitivity", dpi=144)
 ex = (pfas[pfas.n_chars.between(120, 330) & pfas.best_ratio.between(0.35, 0.72)]
       .sort_values(["cite_attention", "attention"], ascending=False).iloc[0])
 redline(ex.text, ex.best_final_text, "slide_redline", w_in=800 / 72, fs=SLIDE_PT)
+
+# Backup slide: full matcher table with sample sizes (1640 px wide)
+rows, bold = [], set()
+for i, k in enumerate(ORDER):
+    accs = [ev[k][m]["acc@1"] for m, _ in METHODS]
+    rows.append([TINY[k]] + [f"{a:.2f} ± {ev[k][m + '_sd']['acc@1']:.2f}" for a, (m, _) in zip(accs, METHODS)]
+                + [f"{ev[k]['n_labeled_chunks']} / {ev[k]['n_labeled_comments']}"])
+    bold |= {(i, j + 1) for j, a in enumerate(accs) if a == max(accs)}
+ruled_table(rows, ["First guess right", "Random", "Keyword", "Meaning", "Combined", "Passages / comments"],
+            "slide_matcher_full", ["left", "right", "right", "right", "right", "right"], bold=bold,
+            col_w=[0.22, 0.13, 0.13, 0.13, 0.14, 0.25], width=1640 / 72, row_h=62 / 72, fs=SLIDE_PT - 4)
+
+# Backup slide: did it matter who commented? Rule-adjusted ratio by commenter group (1640 x 560 px)
+GROUPS4 = [("regulated_industry", "Industry"), ("government", "Government"), ("advocacy", "Advocacy"),
+           ("individual", "Individuals")]
+fig, axes = plt.subplots(1, 2, figsize=px(1640, 560), sharey=True)
+for ax, (m, title) in zip(axes, [("similarity", "Wording matched"), ("citation", "Section cited")]):
+    yv = np.arange(len(GROUPS4))[::-1]
+    for yi, (t, _) in zip(yv, GROUPS4):
+        v = res["measures"][m]["all"].get(f"rate_if_{t}")
+        if not v:
+            ax.text(1, yi, "n/a", ha="center", va="center", fontsize=SLIDE_PT, color=GRAY, style="italic")
+            continue
+        color = NAVY if (v["rr_lo"] > 1 or v["rr_hi"] < 1) else GRAY
+        ax.plot([v["rr_lo"], v["rr_hi"]], [yi, yi], color=color, lw=5, solid_capstyle="butt")
+        ax.plot(v["rr"], yi, "o", color=color, ms=22, mec="white", mew=2)
+        ax.text(v["rr_hi"] * 1.06, yi, f"{v['rr']:.2f}×", va="center", fontsize=SLIDE_PT, color=color)
+    ax.axvline(1, color=MUTED, lw=2, ls=(0, (6, 6)))
+    ax.set_xscale("log")
+    ax.set_xlim(0.5, 3.2)
+    ax.set_xticks([0.5, 1, 2], ["0.5", "1", "2"])
+    ax.minorticks_off()
+    ax.set_xlabel("× as often (95% range)")
+    ax.set_title(title, loc="left", fontsize=SLIDE_PT, fontweight="bold", color=INK, pad=14)
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(-0.6, len(GROUPS4) - 0.4)
+    slide_axes_style(ax)
+axes[0].set_yticks(np.arange(len(GROUPS4))[::-1], [lab for _, lab in GROUPS4])
+fig.tight_layout(w_pad=2)
+save(fig, "slide_group_ratios", dpi=144)
