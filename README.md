@@ -30,7 +30,7 @@ swiftc tools/ocr.swift -o tools/ocr          # OCR for scanned PDFs (macOS Visio
 ollama pull llama3.1:8b && ollama pull nomic-embed-text   # Ollama must be running for steps 02-03
 ```
 
-Raw data (about 3 GB of comment JSON and attachments, streamed to text) is not committed; `fetch.py` downloads it
+Raw data (several GB of comment JSON and attachments, which are streamed to text) is not committed; `fetch.py` downloads it
 from the public [Mirrulations](https://mirrulations.s3.amazonaws.com) mirror of Regulations.gov, and `01_rules.py`
 reads rule text from the Federal Register API. No API key is needed.
 
