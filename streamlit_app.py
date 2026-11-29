@@ -510,6 +510,16 @@ with how:
                               "By group, counting text matches"), width="stretch")
         st.altair_chart(forest(pd.DataFrame(res["logit_volume_vs_substance"]),
                                "Mass-campaign volume vs number of organizations (text matches)"), width="stretch")
+        if res.get("sensitivity"):
+            st.markdown("**Does the answer depend on where “rewritten” is drawn?** Same within-rule comparison "
+                        "(paragraphs with any commenters vs none), with stricter and looser cutoffs.")
+            st.dataframe(pd.DataFrame([{
+                "Rewritten means less than": f"{r_['threshold']:.0%} of wording kept",
+                "Share rewritten": r_["share_rewritten"],
+                "Text match": f"{times(r_['similarity']['rr'])} ({span(r_['similarity']['lo'], r_['similarity']['hi'])})",
+                "Named the section": f"{times(r_['citation']['rr'])} ({span(r_['citation']['lo'], r_['citation']['hi'])})"}
+                for r_ in res["sensitivity"]]), hide_index=True,
+                column_config={"Share rewritten": st.column_config.NumberColumn(format="percent")})
         st.caption("Logistic regressions over all paragraphs (outcome: rewritten), controlling for which rule and for "
                    "paragraph length. Each term is log(1 + commenters), so an odds ratio is the change for each "
                    "roughly 2.7-fold increase. Ranges are 95% bootstrap intervals (1,000 resamples).")

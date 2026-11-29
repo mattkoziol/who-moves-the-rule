@@ -93,6 +93,14 @@ for k in RULES:
     idx = pd.MultiIndex.from_product([[k], paras.loc[paras.rule == k, "section"].unique()])
     a_, b_ = sim_sec.reindex(idx, fill_value=0), cite_sec.reindex(idx, fill_value=0)
     res["section_agreement"][k] = {"n_sections": len(idx), "spearman": round(float(a_.corr(b_, method="spearman")), 3)}
+# sensitivity: does the main comparison depend on where "rewritten" is drawn?
+res["sensitivity"] = []
+for cut in (0.6, 0.7, 0.75, 0.8, 0.9):
+    y = df.best_ratio < cut
+    row = {"threshold": cut, "share_rewritten": round(float(y.mean()), 3)}
+    for measure, (gcol, _) in MEASURES.items():
+        row[measure] = dict(zip(["rr", "lo", "hi"], mh_risk_ratio(y, df[gcol] != "none", df.rule)))
+    res["sensitivity"].append(row)
 res["match_eval"] = json.loads(Path("data/match_eval.json").read_text())
 Path("data/results.json").write_text(json.dumps(res, indent=1))
 
@@ -113,3 +121,7 @@ for measure in MEASURES:
     print(pd.DataFrame(res["measures"][measure]["logit_by_type"]).to_string(index=False))
 print("\nvolume vs substance\n", pd.DataFrame(res["logit_volume_vs_substance"]).to_string(index=False))
 print("corr(similarity, citation attention):", res["corr_similarity_vs_citation"])
+print("\nsensitivity to the rewrite threshold (rule-adjusted ratio, any commenters vs none)")
+for row in res["sensitivity"]:
+    print(f"  < {row['threshold']:.2f}: {row['share_rewritten']:.0%} rewritten | " + " | ".join(
+        f"{m} {row[m]['rr']:.2f} [{row[m]['lo']:.2f},{row[m]['hi']:.2f}]" for m in MEASURES))
