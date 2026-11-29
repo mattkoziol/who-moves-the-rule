@@ -49,11 +49,10 @@ def save(fig, name: str) -> None:
 
 
 def ruled_table(rows: list[list[str]], header: list[str], name: str, align: list[str], bold=None,
-                col_w: list[float] | None = None, width: float = 12.5) -> None:
+                col_w: list[float] | None = None, width: float = 12.5, row_h: float = 0.42, fs: float = 13.5) -> None:
     """A booktabs-style table: rules above and below the header and at the bottom, no cell borders."""
     bold = bold or set()
     n = len(rows)
-    row_h = 0.42
     fig = plt.figure(figsize=(width, row_h * (n + 1) + 0.3))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 1)
@@ -64,7 +63,7 @@ def ruled_table(rows: list[list[str]], header: list[str], name: str, align: list
 
     def put(r, c, text, weight="normal", color=INK):
         x = xs[c] + (col_w[c] - 0.01 if align[c] == "right" else 0.005)
-        ax.text(x, r + 0.5, text, ha=align[c], va="center", fontsize=13.5, fontweight=weight, color=color)
+        ax.text(x, r + 0.5, text, ha=align[c], va="center", fontsize=fs, fontweight=weight, color=color)
 
     for c, h in enumerate(header):
         put(0, c, h, "semibold", MUTED)
@@ -142,45 +141,59 @@ for i, k in enumerate(ORDER):
 ruled_table(rows, ["Rule"] + [lab for _, lab in METHODS] + ["Passages / comments"], "matcher_accuracy",
             ["left", "right", "right", "right", "right", "right"], bold=bold,
             col_w=[0.21, 0.14, 0.16, 0.18, 0.13, 0.18])
+# slide version: no sample-size column, bigger type for a full-width, ~345 px tall slot on a 1920-wide slide
+ruled_table([r[:-1] for r in rows], ["Rule"] + [lab for _, lab in METHODS], "matcher_accuracy_slide",
+            ["left", "right", "right", "right", "right"], bold=bold, col_w=[0.27, 0.16, 0.19, 0.22, 0.16],
+            width=10, row_h=0.3, fs=14)
 
 # 5. Were commented paragraphs rewritten more often? (slide: Main results) ---------------------------------
 PANELS = [("similarity", "Comment wording matched the paragraph"), ("citation", "Comment cited the section number")]
-labels = ["All five rules\n(within-rule comparison)"] + [SHORT[k] for k in ORDER]
-keys = ["all"] + ORDER
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
 LO, HI = 0.25, 8
-for ax, (m, title) in zip(axes, PANELS):
-    yv = np.arange(len(keys))[::-1]
-    for yi, k in zip(yv, keys):
-        v = res["measures"][m][k].get("rr_any_vs_none")
-        if not v:
-            ax.text(1, yi, "not estimable: almost every paragraph had commenters", ha="center", va="center",
-                    fontsize=10.5, color=GRAY, style="italic", bbox=dict(facecolor="white", edgecolor="none", pad=2))
-            continue
-        lo, hi = max(v["lo"], LO), min(v["hi"], HI)
-        pooled = k == "all"
-        color = NAVY if (v["lo"] > 1 or v["hi"] < 1) else GRAY
-        ax.plot([lo, hi], [yi, yi], color=color, lw=2.6 if pooled else 2, solid_capstyle="butt")
-        if v["hi"] > HI:
-            ax.annotate("", xy=(HI * 1.04, yi), xytext=(HI * 0.86, yi),
-                        arrowprops=dict(arrowstyle="-|>", color=color, lw=2))
-        ax.plot(v["rr"], yi, "D" if pooled else "o", color=color, ms=9 if pooled else 7.5, mec="white", mew=1.2)
-        ax.text(min(v["hi"], HI) * (1.25 if v["hi"] > HI else 1.08), yi, f"{v['rr']:.2f}×", ha="left", va="center",
-                fontsize=11, color=color, fontweight="semibold" if pooled else "normal")
-    ax.axvline(1, color=MUTED, lw=1, ls=(0, (4, 4)))
-    ax.set_xscale("log")
-    ax.set_xlim(LO, HI * 2.1)
-    ax.set_xticks([0.25, 0.5, 1, 2, 4, 8], ["0.25", "0.5", "1", "2", "4", "8"])
-    ax.minorticks_off()
-    ax.set_xlabel("Rewritten how many times as often\n(with vs. without commenters; 95% range)")
-    ax.set_title(title, loc="left", fontsize=13.5, fontweight="semibold", color=INK, pad=10)
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    ax.set_ylim(-0.6, len(keys) - 0.4)
-axes[0].set_yticks(np.arange(len(keys))[::-1], labels)
-axes[0].get_yticklabels()[0].set_fontweight("semibold")
-fig.tight_layout(w_pad=3)
-save(fig, "rewrite_ratios")
+
+
+def ratio_chart(name: str, figsize: tuple, fs: float = 13, slide: bool = False) -> None:
+    """Rule-adjusted ratio (with vs. without commenters) per rule, one panel per attention measure."""
+    labels = ["All five rules" if slide else "All five rules\n(within-rule comparison)"] + [SHORT[k] for k in ORDER]
+    keys = ["all"] + ORDER
+    fig, axes = plt.subplots(1, 2, figsize=figsize, sharey=True)
+    for ax, (m, title) in zip(axes, PANELS):
+        yv = np.arange(len(keys))[::-1]
+        for yi, k in zip(yv, keys):
+            v = res["measures"][m][k].get("rr_any_vs_none")
+            if not v:
+                ax.text(1, yi, "not estimable: almost every paragraph had commenters" if not slide else
+                        "not estimable (no uncommented group)", ha="center", va="center", fontsize=fs - 2.5,
+                        color=GRAY, style="italic", bbox=dict(facecolor="white", edgecolor="none", pad=2))
+                continue
+            lo, hi = max(v["lo"], LO), min(v["hi"], HI)
+            pooled = k == "all"
+            color = NAVY if (v["lo"] > 1 or v["hi"] < 1) else GRAY
+            ax.plot([lo, hi], [yi, yi], color=color, lw=2.8 if pooled else 2.2, solid_capstyle="butt")
+            if v["hi"] > HI:
+                ax.annotate("", xy=(HI * 1.04, yi), xytext=(HI * 0.86, yi),
+                            arrowprops=dict(arrowstyle="-|>", color=color, lw=2))
+            ax.plot(v["rr"], yi, "D" if pooled else "o", color=color, ms=10 if pooled else 8, mec="white", mew=1.2)
+            ax.text(min(v["hi"], HI) * (1.25 if v["hi"] > HI else 1.08), yi, f"{v['rr']:.2f}×", ha="left",
+                    va="center", fontsize=fs - 1, color=color, fontweight="semibold" if pooled else "normal")
+        ax.axvline(1, color=MUTED, lw=1, ls=(0, (4, 4)))
+        ax.set_xscale("log")
+        ax.set_xlim(LO, HI * 2.1)
+        ax.set_xticks([0.25, 0.5, 1, 2, 4, 8], ["0.25", "0.5", "1", "2", "4", "8"], fontsize=fs - 1)
+        ax.minorticks_off()
+        ax.set_xlabel("Rewritten how many times as often (95% range)" if slide else
+                      "Rewritten how many times as often\n(with vs. without commenters; 95% range)", fontsize=fs - 1)
+        ax.set_title(title, loc="left", fontsize=fs + 0.5, fontweight="semibold", color=INK, pad=8)
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        ax.set_ylim(-0.6, len(keys) - 0.4)
+    axes[0].set_yticks(np.arange(len(keys))[::-1], labels, fontsize=fs)
+    axes[0].get_yticklabels()[0].set_fontweight("semibold")
+    fig.tight_layout(w_pad=3)
+    save(fig, name)
+
+
+ratio_chart("rewrite_ratios", (11, 4.4))
+ratio_chart("rewrite_ratios_slide", (12.6, 3.6), fs=14, slide=True)  # full-width, ~450 px tall slot
 
 # 6. Sensitivity to where "rewritten" is drawn (slide: Case study / sensitivity) ----------------------------
 sens = pd.DataFrame([{"t": r["threshold"], **{f"{m}_{q}": r[m][q] for m in ("similarity", "citation")
