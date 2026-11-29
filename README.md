@@ -17,6 +17,8 @@ publication (older dockets also hold comments on other actions).
 
 ## Dashboard
 
+Live: **https://who-moves-the-rule.streamlit.app**
+
 `pip install -r requirements.txt` then `python -m streamlit run streamlit_app.py`. The app reads only `data/app/`,
 which is committed, so it runs without rebuilding anything.
 
