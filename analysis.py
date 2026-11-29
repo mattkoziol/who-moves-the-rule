@@ -3,6 +3,23 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 
+def _ratio(num, den):
+    """num / den, where x / 0 is infinite for x > 0 and 0 / 0 is undefined (nan)."""
+    num, den = np.asarray(num, float), np.asarray(den, float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out = np.where(den > 0, num / np.where(den > 0, den, 1), np.where(num > 0, np.inf, np.nan))
+    return float(out) if out.ndim == 0 else out
+
+
+def _interval(draws) -> tuple[float, float]:
+    """Percentile 95% interval; a resample with nothing rewritten in the comparison group is an infinite ratio, not
+    a draw to drop (dropping them would shrink the upper end)."""
+    d = np.asarray(draws, float)
+    d = d[~np.isnan(d)]
+    # no interpolation: averaging two infinite draws would give nan
+    return tuple(float(np.quantile(d, q, method="inverted_cdf")) for q in (0.025, 0.975))
+
+
 def bootstrap_rate(y: np.ndarray, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
     y = np.asarray(y, dtype=float)
     rng = np.random.default_rng(seed)
@@ -16,8 +33,7 @@ def risk_ratio(y: np.ndarray, group: np.ndarray, n_boot: int = 2000, seed: int =
     rng = np.random.default_rng(seed)
     ra = rng.choice(a, size=(n_boot, len(a))).mean(axis=1)
     rb = rng.choice(b, size=(n_boot, len(b))).mean(axis=1)
-    rr = ra / np.where(rb == 0, np.nan, rb)
-    return float(a.mean() / b.mean()), float(np.nanquantile(rr, 0.025)), float(np.nanquantile(rr, 0.975))
+    return _ratio(a.mean(), b.mean()), *_interval(_ratio(ra, rb))
 
 
 def attention_group(att: pd.Series) -> pd.Series:
@@ -49,7 +65,7 @@ def _mh(y, e, s):
         yk, ek, n = y[m], e[m], m.sum()
         num += yk[ek].sum() * (~ek).sum() / n
         den += yk[~ek].sum() * ek.sum() / n
-    return num / den if den else np.nan
+    return _ratio(num, den)
 
 
 def mh_risk_ratio(y, exposed, strata, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
@@ -61,4 +77,4 @@ def mh_risk_ratio(y, exposed, strata, n_boot: int = 2000, seed: int = 0) -> tupl
     for _ in range(n_boot):
         i = np.concatenate([rng.choice(g, len(g)) for g in groups])
         boots.append(_mh(y[i], e[i], s[i]))
-    return float(_mh(y, e, s)), float(np.nanquantile(boots, 0.025)), float(np.nanquantile(boots, 0.975))
+    return float(_mh(y, e, s)), *_interval(np.array(boots, float))

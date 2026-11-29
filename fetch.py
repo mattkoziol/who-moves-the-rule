@@ -15,6 +15,8 @@ from urllib.parse import quote
 import docx
 import fitz
 
+from comments import comment_window, received_date
+
 BUCKET = "https://mirrulations.s3.amazonaws.com"
 RAW = Path(__file__).parent / "data" / "raw"
 TEXT_EXT = {"pdf", "docx", "txt", "htm", "html"}
@@ -22,7 +24,7 @@ OCR_BIN = str(Path(__file__).parent / "tools" / "ocr")
 
 
 def curl(url: str) -> bytes:
-    r = subprocess.run(["curl", "-sfgL", "--retry", "3", url], capture_output=True)
+    r = subprocess.run(["curl", "-sfgL", "--retry", "5", "--retry-all-errors", "--retry-delay", "2", url], capture_output=True)
     if r.returncode:
         raise RuntimeError(f"curl {r.returncode}: {url}")
     return r.stdout
@@ -56,10 +58,9 @@ def attachment_name(key: str) -> tuple[str, str]:
     return stem, ext.lower()
 
 
-def fetch_docket(docket: str, workers: int = 16) -> None:
-    jdir, tdir = RAW / docket / "comments", RAW / docket / "text"
+def fetch_comment_json(docket: str, workers: int = 16) -> None:
+    jdir = RAW / docket / "comments"
     jdir.mkdir(parents=True, exist_ok=True)
-    tdir.mkdir(parents=True, exist_ok=True)
     base = f"raw-data/EPA/{docket}"
 
     jkeys = [k for k in list_keys(f"{base}/text-{docket}/comments/") if not k.endswith(").json")]
@@ -72,7 +73,26 @@ def fetch_docket(docket: str, workers: int = 16) -> None:
         list(ex.map(get_json, todo))
     print(f"{docket}: {len(jkeys)} comment records ({len(todo)} new)")
 
+
+def comment_ids_in_window(docket: str, window: tuple[str, str] | None) -> set[str] | None:
+    """Ids of comments received inside the rulemaking window; None keeps every comment."""
+    if not window:
+        return None
+    keep = set()
+    for f in (RAW / docket / "comments").glob("*.json"):
+        d = json.loads(f.read_text())["data"]
+        if window[0] <= received_date(d["attributes"]) < window[1]:
+            keep.add(d["id"])
+    return keep
+
+
+def fetch_attachments(docket: str, keep: set[str] | None = None, workers: int = 16) -> None:
+    tdir = RAW / docket / "text"
+    tdir.mkdir(parents=True, exist_ok=True)
+    base = f"raw-data/EPA/{docket}"
     akeys = list_keys(f"{base}/binary-{docket}/comments_attachments/")
+    if keep is not None:
+        akeys = [k for k in akeys if attachment_name(k)[0].split("_attachment")[0] in keep]
     # a .docx and .pdf of the same attachment both exist sometimes; prefer the pdf
     best = {}
     for k in akeys:
@@ -94,6 +114,11 @@ def fetch_docket(docket: str, workers: int = 16) -> None:
     (RAW / docket / "failed.json").write_text(json.dumps(failed, indent=1))
     print(f"{docket}: {len(best)} attachments as text ({len(todo)} new, {len(failed)} failed), "
           f"skipped {len(akeys) - len(best)} non-text or duplicate files")
+
+
+def fetch_docket(docket: str, window: tuple[str, str] | None = None, workers: int = 16) -> None:
+    fetch_comment_json(docket, workers)
+    fetch_attachments(docket, comment_ids_in_window(docket, window), workers)
 
 
 def needs_ocr(text: str) -> bool:
@@ -134,6 +159,8 @@ def ocr_docket(docket: str, workers: int = 4) -> None:
 
 
 if __name__ == "__main__":
-    for d in sys.argv[1:]:
-        fetch_docket(d)
-        ocr_docket(d)
+    from config import RULES
+    for key in sys.argv[1:] or RULES:
+        r = RULES[key]
+        fetch_docket(r["docket"], comment_window(r["proposed_date"], r["final_date"]))
+        ocr_docket(r["docket"])

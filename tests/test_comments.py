@@ -63,3 +63,29 @@ def test_campaigns_require_similar_length():
     long_doc = letter + " ".join(f"technical point {i} about laboratory capacity and treatment costs" for i in range(300))
     ids = campaigns([letter, long_doc])
     assert ids[0] != ids[1]
+
+
+def test_comment_window_starts_30_days_before_proposal_and_ends_at_final():
+    from comments import comment_window
+    assert comment_window("2023-03-29", "2024-04-26") == ("2023-02-27", "2024-04-26")
+
+
+def test_received_date_falls_back_to_posted_date():
+    from comments import received_date
+    assert received_date({"receiveDate": "2023-05-15T04:00:00Z", "postedDate": "2023-06-13T04:00:00Z"}) == "2023-05-15"
+    assert received_date({"receiveDate": None, "postedDate": "2023-06-13T04:00:00Z"}) == "2023-06-13"
+
+
+def test_load_comments_keeps_only_the_rulemaking_window(tmp_path, monkeypatch):
+    import json
+
+    import comments
+    monkeypatch.setattr(comments, "RAW", tmp_path)
+    (tmp_path / "D" / "comments").mkdir(parents=True)
+    for cid, day in [("D-1", "2022-04-01"), ("D-2", "2023-03-01"), ("D-3", "2024-04-25"), ("D-4", "2024-04-26")]:
+        rec = {"data": {"id": cid, "attributes": {"receiveDate": day + "T04:00:00Z", "title": "Anonymous public comment",
+                                                    "comment": "A substantive comment about the proposed standard."}}}
+        (tmp_path / "D" / "comments" / f"{cid}.json").write_text(json.dumps(rec))
+    df = comments.load_comments("D", window=("2023-02-27", "2024-04-26"))
+    assert df.comment_id.tolist() == ["D-2", "D-3"]
+    assert df.received.tolist() == ["2023-03-01", "2024-04-25"]

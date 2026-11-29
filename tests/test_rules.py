@@ -54,11 +54,12 @@ def test_empty_final_counts_as_removed():
     assert (r.best_ratio == 0).all() and r.revised.all()
 
 
-def test_placeholder_paragraphs_flagged():
+def test_only_non_date_placeholders_are_flagged():
     prop = paragraphs(PROP)
     prop.loc[len(prop)] = ["141.61", 9, "(4) The effective date for paragraph (c) is [DATE OF PUBLICATION OF FINAL RULE IN THE FEDERAL REGISTER]."]
+    prop.loc[len(prop)] = ["141.61", 10, "(5) Systems must report the [NAME OF THE STATE PRIMACY AGENCY] by the deadline."]
     r = revision(prop, paragraphs(FINAL))
-    assert r.placeholder.tolist() == [False, False, False, True]
+    assert r.placeholder.tolist() == [False, False, False, False, True]
 
 
 TABLES = b"""<PRORULE><REGTEXT>
@@ -86,3 +87,21 @@ def test_paragraph_moved_to_other_existing_section_not_revised():
     r = revision(paragraphs(moved), final)
     row = r[r.text.str.contains("This subpart applies")].iloc[0]
     assert not row.revised and row.best_ratio == 1.0
+
+
+def test_filled_in_date_placeholder_is_not_a_rewrite():
+    import pandas as pd
+    prop = pd.DataFrame({"section": ["751.107"], "idx": [0], "text": [
+        "(1) After [DATE 90 DAYS AFTER DATE OF PUBLICATION OF FINAL RULE IN THE FEDERAL REGISTER ], all persons are "
+        "prohibited from manufacturing methylene chloride for consumer use."]})
+    final = pd.DataFrame({"section": ["751.107"], "idx": [0], "text": [
+        "(1) After August 6, 2024, all persons are prohibited from manufacturing methylene chloride for consumer use."]})
+    r = revision(prop, final)
+    assert not r.revised.iloc[0] and r.best_ratio.iloc[0] > 0.95
+    assert r.best_final_text.iloc[0].startswith("(1) After August 6, 2024")
+
+
+def test_normalize_dates_replaces_placeholders_and_written_dates():
+    from rules import normalize_dates
+    assert normalize_dates("before [DATE 150 DAYS AFTER DATE OF PUBLICATION OF FINAL RULE IN THE FEDERAL REGISTER ] and") == "before DATE and"
+    assert normalize_dates("Beginning on May 8, 2025, each person") == "Beginning on DATE, each person"

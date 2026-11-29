@@ -38,3 +38,21 @@ def test_mantel_haenszel_removes_confounding_by_rule():
     crude = y[e].mean() / y[~e].mean()
     rr, lo, hi = mh_risk_ratio(y, e, s, n_boot=300, seed=0)
     assert crude < 0.5 and abs(rr - 1.0) < 1e-9 and lo < 1 < hi
+
+
+def test_risk_ratio_counts_empty_comparison_resamples_as_infinite():
+    from analysis import risk_ratio
+    y = np.array([1] * 5 + [0] * 5 + [1] + [0] * 39)
+    g = np.array([True] * 10 + [False] * 40)
+    rr, lo, hi = risk_ratio(y, g)
+    assert rr == 20.0 and np.isinf(hi)  # a third of resamples have no rewritten comparison paragraph
+    rr0, _, _ = risk_ratio(np.array([1, 0, 1, 0, 0, 0]), np.array([True, True, True, False, False, False]))
+    assert np.isinf(rr0)
+
+
+def test_mantel_haenszel_counts_empty_comparison_resamples_as_infinite():
+    from analysis import mh_risk_ratio
+    y = np.array([1] * 5 + [0] * 5 + [1] + [0] * 39)
+    e = np.array([True] * 10 + [False] * 40)
+    rr, lo, hi = mh_risk_ratio(y, e, np.zeros(50))
+    assert abs(rr - 20.0) < 1e-9 and np.isinf(hi)

@@ -30,6 +30,13 @@ df["cite_group"] = attention_group(df["cite_attention"])
 df.to_parquet("data/para_results.parquet", index=False)
 
 TYPES4 = ["regulated_industry", "advocacy", "government", "individual"]
+BASE_RULE = next(iter(RULES))
+
+
+def rule_effects(rule: pd.Series) -> pd.DataFrame:
+    """One indicator per rule except the first: each rule gets its own baseline revision odds."""
+    return pd.DataFrame({f"rule: {RULES[k]['name']}": (rule == k).astype(float) for k in RULES if k != BASE_RULE},
+                        index=rule.index)
 MEASURES = {"similarity": ("group", "att_"), "citation": ("cite_group", "cite_")}
 
 
@@ -46,20 +53,24 @@ for measure, (gcol, prefix) in MEASURES.items():
         r["by_group_crude" if key == "all" else "by_group"] = {grp: {"n": int(len(s)), **ci(s.revised)}
                                                               for grp, s in g.groupby(gcol)}
         any_ = g[gcol] != "none"
+        # a comparison needs 5+ paragraphs on each side and a finite ratio (something rewritten among the others)
         if any_.sum() >= 5 and (~any_).sum() >= 5:
             rr = mh_risk_ratio(g.revised, any_, g.rule) if key == "all" else risk_ratio(g.revised, any_)
-            r["rr_any_vs_none"] = dict(zip(["rr", "lo", "hi"], rr))
+            if np.isfinite(rr[0]):
+                r["rr_any_vs_none"] = dict(zip(["rr", "lo", "hi"], rr))
         for t in TYPES4:
             hit = g[f"{prefix}{t}"] > 0
             if hit.sum() >= 5 and (~hit).sum() >= 5:
                 rr = mh_risk_ratio(g.revised, hit, g.rule) if key == "all" else risk_ratio(g.revised, hit)
+                if not np.isfinite(rr[0]):
+                    continue
                 r[f"rate_if_{t}"] = {"n": int(hit.sum()), "rr": rr[0], "rr_lo": rr[1], "rr_hi": rr[2]}
                 if key != "all":
                     r[f"rate_if_{t}"].update({**ci(g.revised[hit]), "rate_without": float(g.revised[~hit].mean())})
         out[key] = r
     X = pd.DataFrame({f"{t.replace('_', ' ')} (log1p commenters)": np.log1p(df[f"{prefix}{t}"]) for t in TYPES4})
     X = X.loc[:, X.std() > 0]
-    X["vehicles rule"] = (df.rule == "vehicles").astype(float)
+    X = X.join(rule_effects(df.rule))
     X["paragraph length (log chars)"] = np.log(df.n_chars)
     out["logit_by_type"] = logit_odds_ratios(X, df.revised.values, n_boot=1000).round(3).reset_index(
         names="term").to_dict("records")
@@ -68,9 +79,8 @@ for measure, (gcol, prefix) in MEASURES.items():
 V = pd.DataFrame({
     "people incl. mass campaigns (log1p)": np.log1p(df.people),
     "organizations commenting (log1p)": np.log1p(df.att_org),
-    "vehicles rule": (df.rule == "vehicles").astype(float),
-    "paragraph length (log chars)": np.log(df.n_chars),
-})
+}).join(rule_effects(df.rule))
+V["paragraph length (log chars)"] = np.log(df.n_chars)
 res["logit_volume_vs_substance"] = logit_odds_ratios(V, df.revised.values, n_boot=1000).round(3).reset_index(
     names="term").to_dict("records")
 res["corr_similarity_vs_citation"] = round(float(np.corrcoef(df.attention, df.cite_attention)[0, 1]), 3)
@@ -94,7 +104,7 @@ for measure in MEASURES:
         line = ("(crude) " if k == "all" else "") + "  ".join(
             f"{grp}: n={v['n']} {v['rate']:.0%} [{v['lo']:.0%},{v['hi']:.0%}]" for grp, v in groups.items())
         rr = r.get("rr_any_vs_none")
-        print(f"{k:8s} {line}" + (f"  | RR {rr['rr']:.2f} [{rr['lo']:.2f},{rr['hi']:.2f}]" if rr else ""))
+        print(f"{k:18s} {line}" + (f"  | RR {rr['rr']:.2f} [{rr['lo']:.2f},{rr['hi']:.2f}]" if rr else ""))
         for t in TYPES4:
             if f"rate_if_{t}" in r:
                 v = r[f"rate_if_{t}"]

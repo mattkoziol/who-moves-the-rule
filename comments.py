@@ -82,7 +82,17 @@ def campaigns(texts: list[str], threshold: float = 0.8, max_len_ratio: float = 2
     return labels
 
 
-def load_comments(docket: str) -> pd.DataFrame:
+def comment_window(proposed_date: str, final_date: str, lead_days: int = 30) -> tuple[str, str]:
+    """[start, end): from `lead_days` before the proposal's publication up to the final rule's publication."""
+    start = (pd.Timestamp(proposed_date) - pd.Timedelta(days=lead_days)).strftime("%Y-%m-%d")
+    return start, final_date
+
+
+def received_date(attrs: dict) -> str:
+    return (attrs.get("receiveDate") or attrs.get("postedDate") or "")[:10]
+
+
+def load_comments(docket: str, window: tuple[str, str] | None = None) -> pd.DataFrame:
     attach = {}
     for f in sorted(glob.glob(str(RAW / docket / "text" / "*.txt"))):
         cid = Path(f).name.split("_attachment")[0]
@@ -91,10 +101,13 @@ def load_comments(docket: str) -> pd.DataFrame:
     for f in glob.glob(str(RAW / docket / "comments" / "*.json")):
         d = json.loads(Path(f).read_text())["data"]
         a = d["attributes"]
+        if window and not window[0] <= received_date(a) < window[1]:
+            continue
         body = clean_text(a.get("comment"))
         att = " ".join(attach.get(d["id"], "").split())
         rows.append({
             "comment_id": d["id"], "docket": docket, "posted": (a.get("postedDate") or "")[:10],
+            "received": received_date(a),
             "title": a.get("title") or "", "submitter": submitter_from_title(a.get("title") or ""),
             "is_campaign": (a.get("title") or "").startswith("Mass Comment Campaign"),
             "dup_count": int(a.get("duplicateComments") or 1), "text": (body + "\n" + att).strip(),

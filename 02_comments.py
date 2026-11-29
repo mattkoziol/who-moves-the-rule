@@ -1,13 +1,13 @@
 import pandas as pd
 
 from classify import commenter_type
-from comments import campaigns, load_comments, org_key
+from comments import campaigns, comment_window, load_comments, org_key
 from config import RULES
 
 overrides = pd.read_csv("data/type_overrides.csv").set_index("submitter")["ctype"].to_dict()
 out = []
 for key, r in RULES.items():
-    df = load_comments(r["docket"])
+    df = load_comments(r["docket"], comment_window(r["proposed_date"], r["final_date"]))
     df.insert(0, "rule", key)
     df["campaign"] = key + ":" + pd.Series(campaigns(df["text"].tolist())).astype(str)
     df["ctype"] = [commenter_type(s, o, n, overrides=overrides) for s, o, n in zip(df.submitter, df.is_org, df.n_chars)]

@@ -56,3 +56,10 @@ def test_explorer_survives_stale_row_selection(app):
     app.session_state["ex_table"] = {"selection": {"rows": [400], "columns": [], "cells": []}}
     app.run()
     assert not app.exception
+
+
+def test_every_rule_is_shown_and_selectable(app):
+    from config import RULES
+    overview = next(d.value for d in app.dataframe if "EPA office" in d.value.columns)
+    assert len(overview) == len(RULES)
+    assert len(app.radio(key="ex_rule").options) == len(RULES)

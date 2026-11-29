@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from difflib import SequenceMatcher
 
@@ -8,6 +9,14 @@ from lxml import etree
 REVISED_BELOW = 0.75
 MIN_CHARS = 40
 PLACEHOLDER = r"\[(?:DATE|INSERT|EFFECTIVE|[A-Z ]{8,})"
+DATE_SLOT = re.compile(
+    r"\[(?:DATE|INSERT|EFFECTIVE)[^\]]*\]|\b(?:January|February|March|April|May|June|July|August|September|October|"
+    r"November|December) \d{1,2}, \d{4}\b")
+
+
+def normalize_dates(text: str) -> str:
+    """Proposals say "[DATE 90 DAYS AFTER ... ]" where the final rule says "August 6, 2024": compare them as equal."""
+    return DATE_SLOT.sub("DATE", text)
 
 
 def fr_xml(doc_number: str) -> bytes:
@@ -58,10 +67,12 @@ def best_match(text: str, candidates: list[str]) -> tuple[float, str]:
 
 
 def revision(prop: pd.DataFrame, final: pd.DataFrame) -> pd.DataFrame:
-    by_section = final.groupby("section")["text"].apply(list).to_dict()
-    everything = final["text"].tolist()
+    final = final.assign(norm=final["text"].map(normalize_dates))
+    original = dict(zip(final["norm"], final["text"]))
+    by_section = final.groupby("section")["norm"].apply(list).to_dict()
+    everything = final["norm"].tolist()
     matches = []
-    for s, t in zip(prop["section"], prop["text"]):
+    for s, t in zip(prop["section"], prop["text"].map(normalize_dates)):
         # a section absent from the final rule may have been renumbered (e.g. "141.XX" -> "141.902"): search all of it
         r, txt = best_match(t, by_section.get(s) or everything)
         if r < REVISED_BELOW:
@@ -69,11 +80,12 @@ def revision(prop: pd.DataFrame, final: pd.DataFrame) -> pd.DataFrame:
             r2, txt2 = best_match(t, everything)
             if r2 > r:
                 r, txt = r2, txt2
-        matches.append((r, txt))
+        matches.append((r, original.get(txt, "")))
     out = prop.copy()
     out["best_ratio"] = [round(r, 4) for r, _ in matches]
     out["best_final_text"] = [t for _, t in matches]
     out["revised"] = out["best_ratio"] < REVISED_BELOW
     out["n_chars"] = out["text"].str.len()
-    out["placeholder"] = out["text"].str.contains(PLACEHOLDER, regex=True)
+    # date slots are compared as dates above; any other bracketed stand-in text makes the comparison meaningless
+    out["placeholder"] = out["text"].map(normalize_dates).str.contains(PLACEHOLDER, regex=True)
     return out

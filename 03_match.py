@@ -8,9 +8,11 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from config import RULES
-from match import EmbeddingStore, calibrate, citations, comment_chunks, hybrid, mask_citations, rule_scale, section_acc
+from match import (EmbeddingStore, calibrate, citations, cluster_bootstrap_sd, comment_chunks, hybrid, mask_citations,
+                   random_section_acc, rule_scale, section_acc, section_hits)
 
-PRECISION = 0.35
+# keep matches confident enough to be right this much more often than keeping every top match
+PRECISION_GAIN = 0.10
 np.seterr(all="ignore")  # macOS Accelerate emits spurious matmul warnings
 rng = np.random.default_rng(0)
 
@@ -70,8 +72,14 @@ for key, r in RULES.items():
     s_tf = (tfidf.transform(masked) @ pt.T).toarray()
     s_hy = hybrid(s_emb, s_tf)
     ev = {"n_labeled_chunks": len(lab), "n_labeled_comments": int(lab.comment_id.nunique()), "n_sections": len(known)}
-    for name, s in [("random", rng.random(s_emb.shape)), ("tfidf", s_tf), ("embedding", s_emb), ("hybrid", s_hy)]:
-        ev[name] = {f"acc@{k}": round(section_acc(s, secs, labels, k), 3) for k in (1, 3, 5)}
+    rand = {k: random_section_acc(len(labels), secs, labels, k, rng=rng) for k in (1, 3, 5)}
+    ev["random"] = {f"acc@{k}": round(m, 3) for k, (m, _) in rand.items()}
+    ev["random_sd"] = {f"acc@{k}": round(sd, 3) for k, (_, sd) in rand.items()}
+    for name, s in [("tfidf", s_tf), ("embedding", s_emb), ("hybrid", s_hy)]:
+        hits = {k: section_hits(s, secs, labels, k) for k in (1, 3, 5)}
+        ev[name] = {f"acc@{k}": round(float(h.mean()), 3) for k, h in hits.items()}
+        # spread from resampling whole comments: passages of one letter are not independent
+        ev[f"{name}_sd"] = {f"acc@{k}": cluster_bootstrap_sd(h, lab.comment_id.values, rng=rng) for k, h in hits.items()}
     top = rule_scale(s_hy.max(axis=1), all_top)
     ok = np.array([secs[j] == l for j, l in zip(s_hy.argmax(axis=1), labels)])
     ev["curve"] = precision_curve(top, ok)
@@ -81,9 +89,12 @@ for key, r in RULES.items():
     print("  ", {k: v for k, v in ev.items() if k != "curve"}, flush=True)
     state[key] = (P, ch, S, rule_scale(all_top, all_top), top, ok)
 
-thr = calibrate(np.concatenate(pooled_top), np.concatenate(pooled_ok), PRECISION)
+base_precision = float(np.concatenate(pooled_ok).mean())
+target = base_precision + PRECISION_GAIN
+thr = calibrate(np.concatenate(pooled_top), np.concatenate(pooled_ok), target)
 above = np.concatenate(pooled_top) >= thr
-evals["pooled"] = {"threshold": round(thr, 3), "target_precision": PRECISION, "labeled_above": int(above.sum()),
+evals["pooled"] = {"threshold": round(thr, 3), "base_precision": round(base_precision, 3),
+                   "target_precision": round(target, 3), "labeled_above": int(above.sum()),
                    "labeled_total": int(len(above)),
                    "precision_above": round(float(np.concatenate(pooled_ok)[above].mean()), 3)}
 print("pooled:", evals["pooled"])

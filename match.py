@@ -41,9 +41,10 @@ def mask_citations(text: str, num: str) -> str:
     return re.sub(num, " ", text)
 
 
-def section_acc(scores: np.ndarray, para_sections: list[str], labels: list[str], k: int) -> float:
+def section_hits(scores: np.ndarray, para_sections: list[str], labels: list[str], k: int) -> np.ndarray:
+    """Per row: is the labeled section among the top k distinct sections of the ranked paragraphs?"""
     secs = np.asarray(para_sections)
-    hits = 0
+    hits = []
     for row, lab in zip(scores, labels):
         seen = []
         for j in np.argsort(-row, kind="stable"):
@@ -51,8 +52,30 @@ def section_acc(scores: np.ndarray, para_sections: list[str], labels: list[str],
                 seen.append(secs[j])
                 if len(seen) == k:
                     break
-        hits += lab in seen
-    return hits / len(labels)
+        hits.append(lab in seen)
+    return np.array(hits, dtype=bool)
+
+
+def section_acc(scores: np.ndarray, para_sections: list[str], labels: list[str], k: int) -> float:
+    return float(section_hits(scores, para_sections, labels, k).mean())
+
+
+def cluster_bootstrap_sd(hits: np.ndarray, groups, n: int = 1000, rng: np.random.Generator | None = None) -> float:
+    """Standard deviation of the hit rate when whole comments (groups) are resampled with replacement."""
+    rng = rng or np.random.default_rng(0)
+    g = pd.Series(np.asarray(hits, float)).groupby(np.asarray(groups)).agg(["sum", "count"])
+    idx = rng.integers(0, len(g), size=(n, len(g)))
+    rates = g["sum"].values[idx].sum(1) / g["count"].values[idx].sum(1)
+    return round(float(rates.std()), 4)
+
+
+def random_section_acc(n: int, para_sections: list[str], labels: list[str], k: int, draws: int = 200,
+                       rng: np.random.Generator | None = None) -> tuple[float, float]:
+    """Accuracy of ranking paragraphs at random: mean and standard deviation over many draws (one draw is too noisy
+    when only a few dozen passages are labeled)."""
+    rng = rng or np.random.default_rng(0)
+    accs = [section_acc(rng.random((n, len(para_sections))), para_sections, labels, k) for _ in range(draws)]
+    return float(np.mean(accs)), float(np.std(accs))
 
 
 def calibrate(top: np.ndarray, correct: np.ndarray, precision: float = 0.5) -> float:

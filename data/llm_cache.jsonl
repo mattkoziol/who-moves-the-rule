@@ -1696,3 +1696,616 @@
 {"key": "08c90d52e23c2960976d108644472b51f27146f8cd39ec07a4bb40159f1d714b", "reply": "{\"type\": \"individual\"}"}
 {"key": "fd85fbc366807dc9503f1c39a0ca952af14da7738914324c3769241f1f26d7c7", "reply": "{\"type\": \"individual\"}"}
 {"key": "458d4722514f997b5a6471b9af7d91da92dac3ee409a658ac205cc444a077693", "reply": "{\"type\": \"individual\"}"}
+{"key": "fa67d06dfc45807f40e42b9540856955654126d34f6ba784a262d048e41798a4", "reply": "{\"type\": \"individual\"}"}
+{"key": "bb069d4439988c1edcbc6f551c175659f132ace1e7d62f47b065a718704c8d45", "reply": "{\"type\": \"individual\"}"}
+{"key": "5293c8882712a7b6fff93ebd03936412d6d489d833c84d92e5388971067bb655", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "b9ce19fb41f3b609fdf6d731ce788d5370dc7da5e87cdd25c05737fcf33de655", "reply": "{\"type\": \"individual\"}"}
+{"key": "caadefb2f4c968577ec7471c0aca281f734eff42b7eeefba6d20ac55222d5800", "reply": "{\"type\": \"individual\"}"}
+{"key": "692dfb39c00578f07678b76aa5caac266aa481f79964c609d82577048be9e912", "reply": "{\"type\": \"individual\"}"}
+{"key": "d63d32eb8c7dfebda43f6d610f8f17510412d5e02b240ba88d31462b6f0c58a0", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "3fa70a5e22e9b4469daa0575f44da894211e2d772fee0f5b0cb82638e679ab5e", "reply": "{\"type\": \"individual\"}"}
+{"key": "06b033250529dc900ba7917bd8e71e3b0ac71a5d01653c92e3c6967d9a39901c", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "6a0af4ade72833058139a7a2a92fbc4155bf16af43d68e066abde0bb40e2dec8", "reply": "{\"type\": \"individual\"}"}
+{"key": "6a5ef7e491137cd37af9ce1741fafc6c732298aeea551d14b80e57b0c1ae8f01", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "8d5987830d5986628bc566261727406191a02b501d38f0dacc7390cf8e7a3cc3", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "7a570203583e3d94ce80e1142a39af2cb7657e90831f34895371f58f98d313e9", "reply": "{\"type\": \"individual\"}"}
+{"key": "b4084577cd4fc96ca6a66d9d8000ca6718b464cdaf842a5c37013d459c1a6def", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "37ab4bda453feb505924919090f38c48cf69a60530f9ae718ac16c7200f32ce5", "reply": "{\n  \"type\": \"academic\"\n}"}
+{"key": "52fed25ea642e244688ea1e8a37bd0fcab86e249a5f334a76dfe97aecc0b5399", "reply": "{\"type\": \"individual\"}"}
+{"key": "e19f0d79cfec76a09312d19c4f60bf68260f8b70bcb02f0581f9cf8c79f93973", "reply": "{\"type\": \"individual\"}"}
+{"key": "7e4e3fa646c0db6bf8d39525b602b64c502434b4ef384ad0cab3889d61812f42", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "53b0316f978822392935aede8295ffe6d5b264c20a798167161f586523d5ed68", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "74a8e7c761bc753f99114a3f4f42ac082817b32c48a5ef24486f9748a4cffc6f", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "14ff5a6c659316fa78ffa8cd94025f117e6e6a5348a5e2ca9820ae4e1611306e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "eddbf3142581aaceeb8850cadd768f2f9f49df6fa85c9f3933686bf90d53aa08", "reply": "{\"type\": \"individual\"}"}
+{"key": "9403f78b91afe15da3ba7eee998f6c2533b482be222700ba2d1dec754d2e5453", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "491b869a3cf2bc57ea0a69ea1208e667b7dd62625936c3d05a6fd9f21f9bbe50", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "430ed63756e5d9e8080936e7d6684b0785afab0d03b7a1b325307263184fc91d", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "6e35e6af6f72a73bd8a3020d7cdf8c9abe8649daa3cf7e3fab1cbbbd343bb6a7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "c6f42ea18a584c228d318fab47ee32334c96005c9d6256c9da4aefc27dae1ad5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "96f7ebc5b7520d5de5a361e59923afcf7139ba8957d35d8c15885dfe81e8cd02", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "ff64080181da0fcd03b31e441b62eaf809540d1e801566ce7bd2bda3b395c157", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "b205b557c7c5655c084bd234a5072cdfd3d3464132d78d2d6544aacb4ac95f63", "reply": "{\"type\": \"government\"}"}
+{"key": "55c949a3dc850d5cb1262c6b32393c2adbf12bb3408114fc46f7a7e8b6e88fc2", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "1d1663930d39edc22bfe4ac15096951b03f7de18ea2d43e1b39dfa98a1f8eb2c", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "39f96074386c0a93eb603c023f2487f84cbc616f21830e3eb05b635c59fe0224", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1afa2e84a5966b36a43ecde455a607e87cb435570b67e51ff201230801e31208", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "07134775f9a3862ef5c3b1e25d150cdf3623f800b7cf753483141d7499439840", "reply": "{\"type\": \"individual\"}"}
+{"key": "028fbfce75ff161e7588c7cb6a5d02bd125602021216a7f3dbfd48423e498059", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "51b5956292f4ad998a92c89b34eb1f2f9d8250fafb0ad0b5ab5f62ea1142c637", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "ff0506e997b6779e55bdd27a4d942da1e489654736279d7105731f491f51fb44", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "fdc915e7ad1ca6697d377d2ac465fcf698b35a01e5ed1961fb51db38873eeb5c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "67b61f8485ffe8d673ca577fff900578cea499cbc97e171022b3ec96ec59c39b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "022536f4a7c73fbf7f5d0acef953182d6fbc1565e198c3deeee0d67f28b535c4", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "df1893a9966dcbb74f8a2866843f38069c5e39eb3499078e1afe1e114c88795c", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "bff83080e59e0dc63815dde4f828ef8947c6f13340d6d53bbb6bcbe7fc9acb04", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "5fb31d692829dcb6ad728a228288a59a03a17924c0004a3e0ddcea0748a510a4", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "ce2eaee82c8b6129519842793faf9b55d16c2b1d2bb4440bdb4f682e8d259afd", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "b6e0f2f7d1a77c4287fca6c5a8922cd2f58422018db8b5cbf23a98b4159eb175", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f6293368146552f314deb5f6c62e1532aa022fc8f98600a70f26b2a17f1e96c5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "a1d262163985da7ad37949f601a15fdc237d74fb97ba58ec9c91468c54cbbabe", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "d8ffe9ddcc577de1678ab250ab20d2c9681b41e00806503e26d7d99802121036", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e86aef616ac09d0802ff2ec71ab8dab0cdb15ac15cae28926b06a827a6c34796", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "5e10648c814a39971d06dc7dad1245bc63b6bcf929cd8db805bec240b3a9a03f", "reply": "{\"type\": \"government\"}"}
+{"key": "edbe36fc63571146dca0fe6e0e87aa8577cd7923c0db03669b1f4eb8f7c9df5f", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "31255db13c2b5cef6cedefdcfbc63840fb3c4f102f46fd7496ddc9a6383c28e9", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "cec4e5d8b51464c10df30e86ddd33e7ceaa59095dd2dab5e6bf3a871dee6421d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f40e9467f34a87615e902d0b73c4c70acf09d7e5092ff38685a37e8237f77cc5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8730110121c00ed12dbe4ad58a8ace2f9bf2db4a764a70f7d6fca943bcda366d", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "938ab08ea775b0f313fbea7d52791ac85121deeac6602ce4e91225cb54867f91", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "46a91ce098732df9514d86ac6df49aa7abd6c09c7f6ed70cf8bdc4a995a93d5b", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "333743c9336afcc1e391116ff1a127555378a96c1e59f1e00684c9a0af8be2b4", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "0f4af55f45e29e484a0e4988cedf6307aa3940d714834689d3e82110c63c3257", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "efa82a3b481e5824bbb97f22a4730a90ef22ee3afd9c9f25789822691a444cf8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ae8bb2bc4bffa867709b4e846fcd8c7e39814bfcf57f676c9ead836a066622c7", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "4b175657a4279c9c4f420cc0e42db650fb1addee75d1152706255f051802980a", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e88ed1704511e52f6d0c6cf9e06ca9a6a6c2e1141d3af184a4a671dd6961fdf7", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "ea419e1cb24f2a2af1ab65a980904688f60bf222824aeaf8881717299328d0b8", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "28db538897f850e76596012096aef4a455bb0880a83163e0825240e0c406f007", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "d2aa361f9454febd6bcd6a684de03a259d8c75b2c141a9d2e07d33326ba9518d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9e222c2921ae6e188aba2702d8d9cd47364bd14381095ccb80967abd9d6d1a71", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ae715899dbf0bb171ee30e6eac9536af316b9e2b59a2296cd0f37b17c8fd8afb", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "1318e785174be30551d08c94ff16d8370e991f4a6a9bccbe27fca34e4d4a50a3", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "fee15947dcae8276c227e4e9e39e0b7353f2c0bd21032784a2a3c4d6bc1feb97", "reply": "{\"type\": \"government\"}"}
+{"key": "272a88d80ced7326ac08f9b5148ee195c07d3f6432c3755c732f5ec07e82f764", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1d607bf5e77bce3e378e8e9e8fb44e32a6be9421231c94a004480b33494e7685", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9764c4967e7562a60afa7d9cd75a534043a7c97e97e110f5c67b8311e9a99382", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "c593e437d8096d99503d226d298dda51536bb52481e17079d5a467994776a11f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "304a67552478ca84d3e8847f4c1a2b698eeb372c307c4d206c0094d0087c8c68", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "202af69e0cb559038473cc6ffe546e6451ea326edc47171590d6e67f1d04d6c7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f783f3bc465339652de2ad7534fe905e9035be9473d0aac5e3a92041e70ebacb", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "c694cf66e97fdd553c07cc8ec5cf96d62272ef36d348a181ecf36c84f18c46f8", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "df7b03f18fdcaaaf13cdee468fe081b488da80875d2434e4ee65c2b05d9171b7", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "7876bfae410080ac09557cb986cb2bcb6150645c2e22aa0aff4434e18deccad5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "541b2480ef00f1cd184b52e8b201f36d487ee49f11125d2f0ed571287f42ff0e", "reply": "{\"type\": \"government\"}"}
+{"key": "59579cf2e35213f1f5209084e48698ef52af5f77f5ad21b73a1a1167cb23a2b1", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "8a95d4c279348e6407a1e4f49030ac618d00dcceba243c51ef981c7a3b744ba2", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "68f7ff107ce4f3150a95e071c0a9216b4e6aa8f93e9bdb5aa122237c76e35866", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9dbd9687194c001ae975527f481c6da0a458ada5077a16aa4af2a2dd3974ef4c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "87f3b2bf0002f8a4bd57df36f5145d8e10153cf44abf7297808c93cf7d246db7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "55a5e5de029aa21183a73c286d1bb98bdc2c07dfff5b5de089e15b31714a9062", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cde85e23ac2ca3821330da064ac45b82e6d231583a5cbe3860c81eacc14d61b8", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "d582f17d7df6c6cc316826d0198c4f9cab0ac77a6e183fbbfcebb902e4643748", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "9d56afa210e1ca2598a151bba8b2cbb106da4016661de4dd9e79dd88679273af", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "a7d5f9f551d2997adbf9a83c2d749262c1a16eba0903209b6caec1d0e8bd293e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cd80d47c97c196a8f5811b0c3a1117a9b3a3c189efb908a2830700d0762eb0f2", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e2a0113f43008278b02d2fdaea56195e3acb8fa07a0125407ea024284ebb21b7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "73a569a15c772bb985a9c0d8f938a1d7b3cd6e9ebcd21127983d48e0d245a70f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "47f2a6b683e4f9cdf98766e38afee72b5bac0fc38e45cb2fe1779bb9cb904be5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cad1cfc4079132c565bc97f8b1354fd5b68d08403ead78bb5e62cb190f57fb93", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "fa15c3697e91856a8db7a618873409c7940be10246772d48340b9cb9441f22b1", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1fb6af075228670af54694f97ab97af4608575375167cb25bbc48d9c51963fdf", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "2397fd12fcbd94ea415b91e84f7f57ef5234d70edd9dadb5b46bc3ce7495cae2", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4a6fea2a7e0277b26fbbdc93b990b4ef4974bbacdbc801e7e12b5eb23644de9d", "reply": "{\"type\": \"other\"}"}
+{"key": "85100287b9daaf30949349a08fa283c0fb53ec6807f452e897dd7698e3d464b3", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "50fc07fa85613a97ded95d3e7eb91c237bdee78bfda0bf82a1f4c3abf3cd9912", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "0f43d9678970cc6de99ab0ca33a5dedaad40ccd18214b83805b1dd0a08f63b9f", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "7582bef7240a58c8b0043060863c754b79e7795584994c0dea2aa831783eec0b", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "a8436b62f578e6931bd4ce0181d27f4cee384fcc08bf75fb8874a556814ce674", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "64f5ba9d03d06c01f5841c07df56bf5d9500c8de135a1723a78dd00841c1859b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "fa686c1080bab4f68ca51f9157bf251cb3d6d29c931f596437169321a207fa10", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "2adedd30b6bde4989c4522f98feedd8e678d3d01f3253a21cce1755fe0544d86", "reply": "{\"type\": \"government\"}"}
+{"key": "54bf9603d130e991a5968a9594aedc83ec11c2b9d21ac9c0554f6b334123ffba", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "54d806274cfd20ca356bb738b8ad4b526a8aea78db16b0ff8fc2b5b2c64f6993", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "0ba3011474e531622e9a9b960984f24b94e4f77a9991fb6507a71f0ffe64cdb0", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "469dfa773d3403846835717a9a7da37a6039e9ad4d1a65dde785535b531f48df", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "89eddcc611c2ccb34bc20c64105fe9da695ff2e8579a9d60cb8d8e2887c1e6af", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "b89f7e8c89f10fe9d6e30177a86b61fffaf0badc5e9c01afd76e5704614d186c", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "730edeb9b18ae75442504359c76a39ceb28e3dfdb6906e14b749825b1e5f2f1d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6ceb0d7d082e90f7a5212c236d972b53dff62cf9226e7437175da5304c07c17c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "d9c6fb7a52e0397014d8b12028790f921f3d2a1f02c48d3401a3362d46900a9f", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "1c5aa8205c32c3f13e4b3e806b68e806a97dee0fa02c03ea6a6fd5bcfcdc56b2", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e2c03931a47bfdef44e564e3a74585d18d737ade75dc2e5bc2747eec5518a09b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "d10a8db5e753b15b8f674283f866b64167577ab13e7a7962d6bd0c48a8e8ef4f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e5f8123edaefef769b983c29627517cab917c9fa6e5ad848b3b9d562c5e799ad", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "8371f984fc166ea486112b66910ecfdb8a76494e0d84b5fac9cd69458036b7d8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "69ed39b24e791a3456d4f80cef34a85391adbd91f01f2b93e1a11e7528b0dcd8", "reply": "{\"type\": \"individual\"}"}
+{"key": "c391fcb045afe6d77a6bc8df5e7c26e6208757a740b884a0470bafc8bba2fba7", "reply": "{\"type\": \"individual\"}"}
+{"key": "c37a3a38a068891d8c82defeb94645e5f5ef6e565878f378837c6452d5100c35", "reply": "{\"type\": \"individual\"}"}
+{"key": "69b95fdf5f627bf3c872db6f11643c9ffb731306cd48349a5a9c74c819b85c26", "reply": "{\"type\": \"individual\"}"}
+{"key": "c3193b783a7b9621d1ac087d4fe31a182ba5bd195803d15c1d5393c6deeb7e91", "reply": "{\"type\": \"individual\"}"}
+{"key": "cabb956a86400553f1824649948312211e894e73180c18dce2de6c81dea516e9", "reply": "{\"type\": \"individual\"}"}
+{"key": "0e6777ec61cc58fed43b947d4e3d263d5470ffd9ac3aa29e58087476f211fbb5", "reply": "{\"type\": \"academic\"}"}
+{"key": "e1706f7197a91e1fd55d0c645e55cf8230cc2fb62dcea296e6d150972f579049", "reply": "{\"type\": \"individual\"}"}
+{"key": "4db5c7c0f2760d6cb5f5d5037e9441f1d4b3fde433f72b841ebc519e87c87fd9", "reply": "{\"type\": \"individual\"}"}
+{"key": "24ab2c8be9cee192f5e587c8866584d95d700d03f459b151b77a4cd8f98556da", "reply": "{\"type\": \"individual\"}"}
+{"key": "e6deea342f40d9d0d34c36e199afcce745b774c4793c7ff1992e6bf8be0004c0", "reply": "{\"type\": \"individual\"}"}
+{"key": "80006608c483b9673b2ca973e7d0bdba5adb9e42730e853e144ee2d2705cc0f2", "reply": "{\"type\": \"individual\"}"}
+{"key": "2791f53043c235af2c727a37cf10f008c7ebcf59221937fd89f42da1e2062543", "reply": "{\"type\": \"individual\"}"}
+{"key": "ce40bcf2da638565d6efce266f2dc785be18d54ea4c4016050a419e7fa92a917", "reply": "{\"type\": \"individual\"}"}
+{"key": "99ea61fa018fff1fe80642e8b2c82efa70520b2afa459239bd9f2c7f8b824c84", "reply": "{\"type\": \"individual\"}"}
+{"key": "10a5e81cbb3c15b80238f1f68353f59a652e94c27d62962911739dc56c888a62", "reply": "{\"type\": \"individual\"}"}
+{"key": "9858ae7c65374d96ae4a446dbf57a7a3a03b0255477ba6e19b21105983808991", "reply": "{\"type\": \"individual\"}"}
+{"key": "2032205a0d8b1abc2c87a8a76b06d67caeb8e3c5278a100cd682dd2d1efee463", "reply": "{\"type\": \"individual\"}"}
+{"key": "073d0b09f37eb1f167f7a6804cc5047b9a20ecda49b30a71237c03cca18ea5c9", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "4515512a0e98911687280cf030ee0a991b3f7bd4a940db3efc6162d950d8a1fe", "reply": "{\"type\": \"individual\"}"}
+{"key": "8979db62274e97e66ee4e45224cb59d5aea62ebe392caeabb6dc3b11963ab159", "reply": "{\"type\": \"individual\"}"}
+{"key": "fc4fdd7259360664fe9569fbd5b54922548000405f7daaf50914ea20b92c4a32", "reply": "{\"type\": \"individual\"}"}
+{"key": "1b3c290845d0a6eff6efd1de66e5aae63da45831a9d590d8d4ee5f1bc562f222", "reply": "{\"type\": \"individual\"}"}
+{"key": "3233b5cc1be13a8ec9611fe744adcf553ba4dc943be17f9b793a6bad95b38288", "reply": "{\"type\": \"individual\"}"}
+{"key": "defe3f792b22ee7c1ca0565c49453b20a4ddaffc6d4ed0009ed23cdd1ba7d64a", "reply": "{\"type\": \"individual\"}"}
+{"key": "50349a415b6ec4ff4bd629bb85ebadd556c0964b85ba2ffaefc25024c1128b15", "reply": "{\"type\": \"individual\"}"}
+{"key": "620f1a102f8f76f9ff91146136122fa461d85e0868e34a598765f3432d874b36", "reply": "{\"type\": \"individual\"}"}
+{"key": "0d4fbe7c59768da1b03455249c31a9ccda80eb33541ef335237453bad9e93b48", "reply": "{\"type\": \"individual\"}"}
+{"key": "32fc1da255e11b4fa0a1f00a2478d859e0cc13281d51982f52f77088e8201fe1", "reply": "{\"type\": \"individual\"}"}
+{"key": "27f12e205c79079b02357d82f58e18a58359b15d2a2c19b97ccd33c16e92899f", "reply": "{\"type\": \"individual\"}"}
+{"key": "c2da4c3da73fe02c7d6d0fc4cf667b1c5e0c3ed3966a9e7b6b9b61dbd53ea2d4", "reply": "{\"type\": \"individual\"}"}
+{"key": "dc6669ca30e7a35f0c9e163c9fe606268a435ba2e7b5524a801100ed03ee968c", "reply": "{\"type\": \"individual\"}"}
+{"key": "489558aa0c4066cc334b6301652bde3325585bca5ee9298ab218509cd989c216", "reply": "{\"type\": \"individual\"}"}
+{"key": "defcaadfc953fd0744e4b4a11112a34adf82a508c6ee47849c3524e960b1a45c", "reply": "{\"type\": \"individual\"}"}
+{"key": "8ba4f853733be867e0187dd926bec02545acbc31593b8ec29acc24ffbdf77151", "reply": "{\"type\": \"individual\"}"}
+{"key": "03df8614e547cf4d2cc159d033931e1a13c370a84c944889177eb3ce97ff392e", "reply": "{\"type\": \"individual\"}"}
+{"key": "b930097d0dba9d887fb3fa6160cb2a739ab31b19f9ecfe02ab693d61853672da", "reply": "{\"type\": \"individual\"}"}
+{"key": "04a5c0b1bce8888e3fcd90584029b320deaed55fca4f3608ec6e12d5114db541", "reply": "{\"type\": \"individual\"}"}
+{"key": "220c9387c30dde06366f703d5c8f2c81960c060d286aa1a98bcf429efa3ce14b", "reply": "{\"type\": \"individual\"}"}
+{"key": "610c83c3b08dba5b743103576aa79f434e661829d991a9b5b001b67d94857486", "reply": "{\"type\": \"individual\"}"}
+{"key": "be454c618a71099fdb12b616ec8b13907702021ddb331e6c549f20769ba6bd2b", "reply": "{\"type\": \"individual\"}"}
+{"key": "67647f8a66b9cbb37967b46542f973bbe2c124650c2b7238d6e706da13d75589", "reply": "{\"type\": \"individual\"}"}
+{"key": "6efc3cc2bac392b4df1bd49fc19149bf74854aa491314412542d1cf972415453", "reply": "{\"type\": \"individual\"}"}
+{"key": "33bce26690f5c638bdf5945a5f4824436aa972b9756b3be26871a87ef9034e93", "reply": "{\"type\": \"individual\"}"}
+{"key": "4d08d801fa998b25768941dddbd328d7a1b56a18801c349f0878ae0f502e4e72", "reply": "{\"type\": \"individual\"}"}
+{"key": "1b5bf1f13b35d66ebc99e2369d38acfcead792c0ccdb4985c753d653f94aa184", "reply": "{\"type\": \"individual\"}"}
+{"key": "aa56a450be2f3f6ba2801f4d79b588e3db52e349dda5851d7ab5cd106d5264fa", "reply": "{\"type\": \"individual\"}"}
+{"key": "0e5b391f4384510f0ae36ead38793706feae4cf9701975d65b3828c5b63c987a", "reply": "{\"type\": \"individual\"}"}
+{"key": "67135e304b8e5ca5e24eb7041fa26a14683137799a89efdfb53244fdb3a19545", "reply": "{\"type\": \"individual\"}"}
+{"key": "83a346b8eba256c071460beaa584b0776662e480e97207c09dbe26667486047c", "reply": "{\"type\": \"individual\"}"}
+{"key": "d2cef445a0b1c47bb0c1a8c6f83d75b128977f506a2e1c184b32f92262a80675", "reply": "{\"type\": \"individual\"}"}
+{"key": "fcc926c5f75cadf20b4629bbb1337cc0aa144b13af07724c51681885efd48cfe", "reply": "{\"type\": \"individual\"}"}
+{"key": "9ac937c8010bc90ab311699e24d224002f735121cbb7d894958aba4b7ad81781", "reply": "{\"type\": \"individual\"}"}
+{"key": "153974644d0595c03176f61e179f18eceda5e08456f7140d04d599da0b33eba9", "reply": "{\"type\": \"individual\"}"}
+{"key": "bef410dcf1509a45ea8f8fae00a74ebddb499117d6a785d40761de22f2d969d6", "reply": "{\"type\": \"individual\"}"}
+{"key": "d96bb0c8de43f19f780f83b79c3143c401f7c586dce196f363a28863bb353d97", "reply": "{\"type\": \"individual\"}"}
+{"key": "712b8b0be91cfa7b6346a02ac7c9f22d4a00fa0d465d120b7c91599c46ca29d9", "reply": "{\"type\": \"individual\"}"}
+{"key": "1ca45f4c2d383987ff3036602e924aeb4e39844b70b0e606230b6971ccebfe4b", "reply": "{\"type\": \"individual\"}"}
+{"key": "5edd843f50c771c834c6f71662869d655d51027f19e3a7e5a03257ebbbc46ead", "reply": "{\"type\": \"individual\"}"}
+{"key": "6e6fdb7bad42c2d32563eaefb00aa22a0ce0f8f6e22dfce8c43b9120fd6e9fe0", "reply": "{\"type\": \"individual\"}"}
+{"key": "24ff9846de6578fcf99d0067636c3dd2eda484fd4b300ae39404b355bec8957f", "reply": "{\"type\": \"individual\"}"}
+{"key": "87f1c04ee31860b85084317a4c63d3ef5cb90ea876d2f25bdd9835cf3efd886a", "reply": "{\"type\": \"individual\"}"}
+{"key": "7dc3a92523dd2e50450ea8aaddafcd6f1426d241ff4577ce7faf63b83b4fe85c", "reply": "{\"type\": \"individual\"}"}
+{"key": "59c0fc4d60a6258c7796e1e2b1f80304c9b2793b3929e948e63cbe7dfe2c6e2f", "reply": "{\"type\": \"individual\"}"}
+{"key": "cd678d8413f54c55d39f03e17280774e2066cc3e7a4822602d93fd79b0d5512c", "reply": "{\"type\": \"individual\"}"}
+{"key": "5a03fb830753384f412d5f435dfa73e5b400ba3e7a8afaadcae52da71d51a7a3", "reply": "{\"type\": \"individual\"}"}
+{"key": "83363c0f7ff6b0601febb4cebe1fdcb5ca72dd53de2ae776494cb3282322febe", "reply": "{\"type\": \"individual\"}"}
+{"key": "8c78a527775d5221773df1b4925f42abb411bdd88ca5da604c98d6b547fa3c52", "reply": "{\"type\": \"individual\"}"}
+{"key": "5e49799751495655f30651bbf4450ede9585eca08002cdef0149291ac0e63543", "reply": "{\"type\": \"individual\"}"}
+{"key": "11d70fb09e1a8e5c07f0b0b9af40e43fd38b3fc37c3bbad4280b97fd0c866ab9", "reply": "{\"type\": \"individual\"}"}
+{"key": "e51296490a41aee2f9fec47f1441e55d9d9304decb0caec6d99e59633d5b90bb", "reply": "{\"type\": \"individual\"}"}
+{"key": "427e1f6145375960cee59123fda5762fb5af87266ffd7207c8e0515e549bb41b", "reply": "{\"type\": \"individual\"}"}
+{"key": "05eb88274d3570c3aaa1dc2d5cdec9a4162e764be9908e2855c4c8d920d21ddd", "reply": "{\"type\": \"individual\"}"}
+{"key": "a0903de6c0bee67a8399a87b689cf4ee180b80792a6f4fd89ae69d03f993e02f", "reply": "{\"type\": \"individual\"}"}
+{"key": "281e76338bb09b1fb1dd68005298866f8af9b3e0efd486e30ff44a58fa75cd97", "reply": "{\"type\": \"individual\"}"}
+{"key": "24d24f77adbdb676a7f6101f996a4350d0e95b1265ec1df9d3a66c46320d9878", "reply": "{\"type\": \"individual\"}"}
+{"key": "5bcd5881938d305b3001dbaca1a5adc9f24cb47090326f45d941f8aa556392e5", "reply": "{\"type\": \"individual\"}"}
+{"key": "316b3608d8566d086b9489c1758ffd0d63b5bbe498c55a675910ec6e89ffb07a", "reply": "{\"type\": \"individual\"}"}
+{"key": "a7acaaffc743d6ee911639fe27704f2a149c32d037082207a6ad3ec46acefdc2", "reply": "{\"type\": \"individual\"}"}
+{"key": "43bb61dac6cdcdcd60a330cbe9177f7f99b228aee04f2d10cf84298094820767", "reply": "{\"type\": \"individual\"}"}
+{"key": "cbb093063fdb5e762071fa6f8aa9c1d8f39bae2f77a47bb795d339bd6f75fd19", "reply": "{\"type\": \"individual\"}"}
+{"key": "79e072865290f0fd63edfb63c40625b53c6b8e3a1b20f1eaf38a3ecc5c548d9a", "reply": "{\"type\": \"individual\"}"}
+{"key": "b9546a7a70cd40c72df694671ec5092d2978b249bc5802dcb1a9898be0428932", "reply": "{\"type\": \"individual\"}"}
+{"key": "a44a7b7cfacd06e2b89c545a1d3b2793b5d4ac9af4a6db28b8007e722333815b", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "5ff94f7235c979f0a7c5af71962b9c5f7b2616e699247a51871eaf76f4c3c7f4", "reply": "{\"type\": \"individual\"}"}
+{"key": "d2f2887c21a6eff1835d04e55e7e2fa32ae89881b3795a22521c1348928d5665", "reply": "{\"type\": \"individual\"}"}
+{"key": "55e1a58339c8f29575f5b348729e6482a2501edb6bf4491497039acac54f4b0e", "reply": "{\"type\": \"individual\"}"}
+{"key": "c27a963eea045ae3be51f8b38d3dbc30fd9d1fd9b78dd9a6d1d8df58c9a42b71", "reply": "{\"type\": \"individual\"}"}
+{"key": "c7b259797c28684f716be2e7db1bd67ae29fa82e69732533c410ae3f98bd36f7", "reply": "{\"type\": \"individual\"}"}
+{"key": "e9e1578e1bd19460877e153c42486c29167a994e4c86d55f4d277aedd59cc888", "reply": "{\"type\": \"individual\"}"}
+{"key": "73c59f4990a3073fdfcc2dc0b85204f84d0faa937652799ff4af552947c6abd3", "reply": "{\"type\": \"individual\"}"}
+{"key": "f1aade564a603b416c1f1dfa425a8de620f970cb1b8715be90e803a4fdd5128d", "reply": "{\"type\": \"individual\"}"}
+{"key": "9eeaa993a925b173edc2d87b1b9b7f99f56104772f152562ac28259598635f5f", "reply": "{\"type\": \"individual\"}"}
+{"key": "e892a5a611407296ec8a7000afcb5dc679e8680861a8be1abbabea5c992e07d5", "reply": "{\"type\": \"individual\"}"}
+{"key": "a1b2c7af7c26f331d18b228fd894706518597f48d3db4ba906556571f6b5942b", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "eb81ed916c1a4e73fd8b5ca7d20cc4fce526e33895527924480c78bd5947af97", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "77f1cd2545fa86bc4061ec867cf0391dd1a17b191f59ec3cd320d1ee50408ce0", "reply": "{\n  \"type\": \"academic\"\n}"}
+{"key": "2366cfdbb7316ff5efe722a8a377e5bf417f90276a5ca6913be8a481af8578ea", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "efcc2de2829d5c9d7d981d5c8964025c9e02fd791892bf2ce8e441a0881eca8e", "reply": "{\"type\": \"individual\"}"}
+{"key": "1be7dfabb62b4b929f7f23c2326a1d79b27467d3b2a233680c272f31c0b4cb61", "reply": "{\"type\": \"individual\"}"}
+{"key": "7a23fec95fb717af38ce66421c2b2816b37ff508967ba1a2c32a0e8d789e4e25", "reply": "{\"type\": \"individual\"}"}
+{"key": "2c39d44a8a0ffc5468b1df7d8582eb30f0ec7fd92d49891d819d96c9d1993fa5", "reply": "{\"type\": \"individual\"}"}
+{"key": "789da9cd3dc8b5438e21c963ea5e35c7b89bc36e51cd71940c07bdebacd5ae1d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9814c0c9a569f28a5e381232cfa52bdedc186fd0cf859a5591ad78cf33c6398d", "reply": "{\"type\": \"individual\"}"}
+{"key": "ada3da04bb9bf0e7524bd93c699a46bb0cc3ce6a8005eba7e50001d92ddbc83c", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "7693677e740a3b26270183bf3f3f77c58d8eef898e475ea6dff1622ba420e9ce", "reply": "{\"type\": \"individual\"}"}
+{"key": "eb3e903b87c313466ff57fd67cb5b521d6a7c98cc6c0321371194aa326efd62e", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "f7e912e41ffa734453bf69cfad2c3f37683cda2beaaf14c506a52500108b97b0", "reply": "{\"type\": \"individual\"}"}
+{"key": "179871b8c1faa78641b65dae6750710199ef387d74e510db3dabfed54e825939", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "fb8e5a022b0455114d92c983738c0f82ea28e405d20aa6026efb1e06171b764e", "reply": "{\"type\": \"individual\"}"}
+{"key": "e60abaa5e1eef97c9af35afd7fb611d3a0cbe9b3fb4519ffbfc40b2676d5d172", "reply": "{\"type\": \"individual\"}"}
+{"key": "ce3a59a62ea53e4e57096ffb935e3e63d822a04aca01e45b6be2853f761d5d32", "reply": "{\"type\": \"individual\"}"}
+{"key": "3d2e786a48e579205cb38accba6748f31d15bdadae9c8e475072188c8ae0115b", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "c25b32fb214ad648b1f3de198aa26d0af0cbb881628f421f03da218efe296edf", "reply": "{\"type\": \"individual\"}"}
+{"key": "b8f01eeb085f5fc5e03571efa05199b4c8be0c4c910fc5c38edbec5d6d4b1a85", "reply": "{\"type\": \"individual\"}"}
+{"key": "57fbefedfd4611d29f217bf9cfbe8b2eb6158e0c246806d58d38c0b789c634f9", "reply": "{\"type\": \"individual\"}"}
+{"key": "3eca142351f527afa3dc26c71f36fc259f6f0d77373880eeddc349fb43f05ef2", "reply": "{\"type\": \"individual\"}"}
+{"key": "3f283c34844be4c879400e9e0f0a7a091a1b4c9167fe354f99658716562d04a5", "reply": "{\"type\": \"individual\"}"}
+{"key": "6463ef39d89792925f21fc404c6c6140d336b489dae2bc683b587fd50c5b83bd", "reply": "{\"type\": \"individual\"}"}
+{"key": "a61b70d669edf3877d34cfc7f244cbd51594bf56128e8dd6689b80a55a276a06", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "9d1ba7ea54e19a5aba98c55f646f42156635b2297a3569942b3a37d735b3ea2a", "reply": "{\"type\": \"individual\"}"}
+{"key": "b8716771318a358383c5fd857b980c34d742812001cfa7fba5ee30999488d5d0", "reply": "{\"type\": \"individual\"}"}
+{"key": "958d6af4208da6cb54d8e5804a95aab066f97e72d363ca812e4cc72cab3768c4", "reply": "{\"type\": \"individual\"}"}
+{"key": "eacb379922c2cfaaf849ec5ba365e1d756ae428104d4ef7770594b2ccc9a1e66", "reply": "{\"type\": \"individual\"}"}
+{"key": "2d6748610540a2c2f0d58f1012490ba63899081c2de61546a22b19c90243f47a", "reply": "{\"type\": \"government\"}"}
+{"key": "fceb4e4b50a55c069ee4cbe5457a94e9b411d7646dccd4e6ccdd28027d2d362b", "reply": "{\"type\": \"individual\"}"}
+{"key": "67d4cad1d6253ad4ddc3505962c9effa63e1f7f16393950fa06955e659029673", "reply": "{\"type\": \"individual\"}"}
+{"key": "e25cf198be0877d61d506e92189815c21caf2a2c1c9673708956149138299e18", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "20be68ff5d2cdabe6090db72f3666fb4ae02ceb942bb9938522091ab6ee6ea4b", "reply": "{\"type\": \"individual\"}"}
+{"key": "8fadcdb101d778e59072d3db2649536f3495b4daeef5b30d18f74c5797eff5ba", "reply": "{\"type\": \"individual\"}"}
+{"key": "37d41e51f98cdbd52ac05b3a49c62f29534ce6f9d47d73cf633c714e07349753", "reply": "{\"type\": \"individual\"}"}
+{"key": "b24bb89cc206786446640832d5f4a1a9cb50b1e47553ef72173c4a2e652d7017", "reply": "{\"type\": \"individual\"}"}
+{"key": "b865ae5860cb5f314f4c0c8d0fbb7a6ff92a4d571cf5ad74ee96c218d44489cf", "reply": "{\"type\": \"individual\"}"}
+{"key": "d808fef27dce317de7f77954183d422aaa82a7017de92d40cb56c989568474a5", "reply": "{\"type\": \"individual\"}"}
+{"key": "6e64f7adf37fc8b49ca532f896113304bd9efabfd47419f05b204fb11c08357d", "reply": "{\"type\": \"individual\"}"}
+{"key": "701b38224a48beb7fa56f62dfa1386d0a26ffd7d225595a43cc0fb8f9f768628", "reply": "{\"type\": \"individual\"}"}
+{"key": "3e3dab2ff16bfc29056b0a8e0c0e54b1c472f46a124bc5c112220962a3a7ea72", "reply": "{\"type\": \"individual\"}"}
+{"key": "791aaad11f65eb773d14dc24d761a38eff3675a498ee58710b3939704b4883b7", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "c74e2b1978f113b94c27bf4d20cc2f0221bde27a38956cada94bab4172dd15b6", "reply": "{\"type\": \"individual\"}"}
+{"key": "99637aa052c7d38c3b803c98010a5810899938be596291357e663577a94b9991", "reply": "{\"type\": \"individual\"}"}
+{"key": "b884642b7c38133730721a6c7c6785efdc92329150b40e4435df5e0ded06edea", "reply": "{\"type\": \"individual\"}"}
+{"key": "36931d16f282089ca8c60a559959ed8dee329c3a1026608a89a56b4dc24160d1", "reply": "{\"type\": \"individual\"}"}
+{"key": "3581d633554af02fbcae7ad35ad0984c5812fd2e923a1b421464bd54af490f3d", "reply": "{\"type\": \"individual\"}"}
+{"key": "665cc4482804af2b2bf7c3c89af76aae733fbfe7280b9f38f0dc3bf7f873f843", "reply": "{\"type\": \"individual\"}"}
+{"key": "c531b933a960406d7affc38aef0e7d786c6de66333abc89cef692d8a058f9c43", "reply": "{\"type\": \"individual\"}"}
+{"key": "0efecda7b13db7281e081496ab0b54ccf9deb4356e4306873fd45135d609ad77", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "66995263079f231775266cf692b051e58ed7f95a6f2d9bb35479c1a217267d53", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "9ae9a8dc57abc0893ec18e7031d42e2dd88995f787bc5d961847cfbad9efab3e", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "72662b9b35b762f4763694e74a16df2c21b86443e0c8c1a79d2b7483eec3c979", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ef55eedf03d393250fe758dd452144e3f120bdb30db68c8692f522efda3a6139", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "4276dbc03acda658c4e9b23ebc9d73ff6fd12c66fda2a97fc37d7be71d66e6b8", "reply": "{\"type\": \"government\"}"}
+{"key": "e0b721a98486c586d8bf2b6c2bb565d522c32050e33d1d7edc8da67d9128d4bb", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "c48523822c3b9348886955a17f90236f1cdfc9d6124cd1a6414d0d790cc6eab8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "97eea727d2b41739fbf8cc19dd45be9a68df9305f154aecf2bba8cf76a4718e0", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "e4e4183ae81373ca99f7529c29346d104aab0aeb630b958cbe69f5b2f602108a", "reply": "{\"type\": \"individual\"}"}
+{"key": "5f2d17ba26521a9db0bd539085c6a2fa841ed71068389d348a32f1e81f315849", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "55e790ea53a15550cc5df42b1f43e5901d4907dfd0a504e57cac99586c070974", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cfb5aceb3c81e3bd67882cde458754cde5c5c90ae07650eb931daa3da09a573c", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "3781626f9c58aa4fc1a5480718165f2314be3f4ff2c05c94df5fb87fc5ef3968", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e7ecf99389ca805e62aac6638397ed17a2da672a433fb2dbdda8f1bff5d52556", "reply": "{\"type\": \"individual\"}"}
+{"key": "389f9586c747e38d6867a4f3b2e9ab02172d244911d7f650411ff754c71c8b6f", "reply": "{\"type\": \"individual\"}"}
+{"key": "6621d9eb716341a2ecd068b731caae8c0646db3cb1117845748874ad4ff052c6", "reply": "{\"type\": \"individual\"}"}
+{"key": "028d69c13ff0cb39328f45ea29af085992e37be8067ac5756be6b34ad1cc955c", "reply": "{\"type\": \"individual\"}"}
+{"key": "47c2420194c924eb52fd850bb8e7e3b617cdfb674255a1c155715c4ddbc6ed08", "reply": "{\"type\": \"individual\"}"}
+{"key": "953ea77d094a3c6855847909a84c356e926c411203669b3be87e540ed68b0716", "reply": "{\"type\": \"individual\"}"}
+{"key": "d3e82fae34f42028e159ce8312f4f67bd1fdf3ab80930b187e9639b0562e39b0", "reply": "{\"type\": \"individual\"}"}
+{"key": "2cc0315a5bee32641bbdfd8e0e67295c751b8af7df25ada6cbaaa49ad9644190", "reply": "{\"type\": \"individual\"}"}
+{"key": "a4d4c5600894a502b1ccb5670c9497ebbb035ca8368d55721375f3c986f96f68", "reply": "{\"type\": \"individual\"}"}
+{"key": "9f6f74446b6d5c7acce15cf6db594f1bd161d6f8b9c9b846133f508926956e74", "reply": "{\"type\": \"individual\"}"}
+{"key": "424707023858b8fb8a418d7b19125db20850efa3807f84f8f7e37d5e38dc47ab", "reply": "{\"type\": \"individual\"}"}
+{"key": "8592fd4d45e7db5858508ea2ccbe587b012cc4c0663efb7bc1a09ec3fcfa8919", "reply": "{\"type\": \"individual\"}"}
+{"key": "82c256dc80deb759aef3b64cc107e9fdff17e69834dfc954fd4556d6772f92bb", "reply": "{\"type\": \"individual\"}"}
+{"key": "3c6d84e53702fd66f2bd62ac4df97325fac5f9a9577f0f44b0e72c4952f3158c", "reply": "{\"type\": \"individual\"}"}
+{"key": "39af33dad90e110cdbad648055beeb6e180f421ebe02231a54d6c1066185ec8c", "reply": "{\"type\": \"individual\"}"}
+{"key": "716b3ec5ef2fb58cee5de4469f8a73da6481e51ba7a0c30ee794104bb01ab1b8", "reply": "{\"type\": \"individual\"}"}
+{"key": "09aa6c3fa35b1c9b507695959893f9fb5e2ade470b74ed526f3ebb08724f99f3", "reply": "{\"type\": \"individual\"}"}
+{"key": "6dece8a0e1a6e1816ef6ffb47e78a307b82da18c309717cc68d93c774e602bff", "reply": "{\"type\": \"individual\"}"}
+{"key": "43dce705a006b3a62e5a0cab3f9311d333bbd5b051ef9dfc7c6dd5d16440ff13", "reply": "{\"type\": \"individual\"}"}
+{"key": "f9079bb1476e7ce06af2516d00002d5f3666bdc0e13ce7bce8ef4c2930e38891", "reply": "{\"type\": \"individual\"}"}
+{"key": "ee5d17eaec9ad976085d4d7c9d56de05b648ab8ff92e2ac9dd628d3904df4b80", "reply": "{\"type\": \"individual\"}"}
+{"key": "1c474810cdaabe2eb2a8e01e95e83fa86ec67bd9ee3778e48d03ebdf7fc049f6", "reply": "{\"type\": \"individual\"}"}
+{"key": "c3e08e0dfcc851c6ec35bd044474ee8cdfc1fc6a018f3e503713f829ffb6b35a", "reply": "{\"type\": \"individual\"}"}
+{"key": "5ee5e19d569cf7e47a455c66de160f90ebf3100c66447151f29a460e09dfb797", "reply": "{\"type\": \"individual\"}"}
+{"key": "35b1c3bdd03d7657f84ac90e30b589b42211e8e2d492d9d023d992f00da3acba", "reply": "{\"type\": \"individual\"}"}
+{"key": "f66dbf820309ab6b0f5485765212b08ee59f4c516bf057b94bec90fabc0c4836", "reply": "{\"type\": \"individual\"}"}
+{"key": "dadf80c7985a94e7c9cb2379ebf96e6ebb229754d97a8aca8eafea4183525a0b", "reply": "{\"type\": \"individual\"}"}
+{"key": "a9b7688547096f151a13c91c3cec7ec2f37b2a486bba8c355fa981012ba646a2", "reply": "{\"type\": \"individual\"}"}
+{"key": "c5cea6695c49878d6b3484531e52aa4b6c85ffbf347e17e79b7bc4f487a32c4c", "reply": "{\"type\": \"individual\"}"}
+{"key": "6075d866b39f3c40bd3fc649235d3c605f2ccbbf76aa1d716a0fd848acf78062", "reply": "{\"type\": \"individual\"}"}
+{"key": "752078a70df076b75fe1315a6fdec529e67103d051b4f3d680704482ff5ae385", "reply": "{\"type\": \"individual\"}"}
+{"key": "30854be12ef2b810fa943e74d9dd374ae7f6dba2f44df3cd4c8bbe9f811d30a8", "reply": "{\"type\": \"individual\"}"}
+{"key": "ad91e33c1f008aeb4904c0fc3d16bad50935165d561db077a3e42a8489fdc2a2", "reply": "{\"type\": \"individual\"}"}
+{"key": "142b7702f5fd51dd3890ac61e9be92cc646e3e3c8a3cf15fa519a8b883c2866a", "reply": "{\"type\": \"individual\"}"}
+{"key": "fe4b42030931051dc456ca4323101cab1003d1ad4477606e3d5ebbc414f55463", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "e408e14e311cede83da5e729fdf6605e19a19e99ee568e6f804f8d752a0ac161", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4538c225df664ca91f972de81a2bd084ad7294af08d977d2690438a512d095dd", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "00b5da7c5a3c1eb688346a5530b00d8602b16effafc361a1cf00c73ad8ec493c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1de7066529d67bb2d4863e1cb381f6d13607793a8ccf427f6207c9176eb21f2d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "551af8e2fda8d97f1f1dc8c5a7dcb89cc3840c2105c2223e7c7afaff6681ad21", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "f4219397236b8e11b1b5610f36e96d0cbcf8c1957c979dde1645802c624926ac", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "7a06459c950ca875caae77ba88bbec961fb015c469b3d0060ed923996431a983", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f9a27b8eab569a3a3d60bbf0d63f25af40f7468772844f0b4142df9840d005b5", "reply": "{\"type\": \"government\"}"}
+{"key": "f1fc1e095b4697fdd818d51167144bbe377f0e52aac640ddcbff693759449527", "reply": "{\"type\": \"individual\"}"}
+{"key": "e3816eb984281f5f9ca4ad2e502ac410947abe6b29d6da2a3b57f7c77624c8b2", "reply": "{\"type\": \"individual\"}"}
+{"key": "0112c7aa250520c97bab34c6ec015a19bb79123957aabfcf1d5768c663a7580f", "reply": "{\"type\": \"individual\"}"}
+{"key": "1b478166b421b921c8c1525f591bc493331b32bbf613cd3ef3f3ade911cd8b3f", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "59d538ed3cd24031d2cff381448365f81da423665a84e1284ea5eea1188b63af", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9d9a8a53ddf3fd8d1a6664314c059c0124bc05b052cb3c007b2a9e134369b632", "reply": "{\"type\": \"individual\"}"}
+{"key": "c0ec34a5c0fa2769909e7d1ef9f4bc9ec83626bba254bf7e430d734eeb169b9a", "reply": "{\"type\": \"individual\"}"}
+{"key": "1387dd27810cecabaa437e1d0b12f3d7779517c12895a15e5adbd9d878062ca3", "reply": "{\"type\": \"individual\"}"}
+{"key": "cc089f494daa4f3486dab8736a62b67e151df9a95ba6187756ce996e9110208b", "reply": "{\"type\": \"individual\"}"}
+{"key": "137bb5a6e31749030a0f6ccb2ed84d01e1db6d6d1e22695880c56f76be3ae1c1", "reply": "{\"type\": \"academic\"}"}
+{"key": "c362e79f18fb49dd2b5bde1136506c5d079566987528363f8720a6a068cf328a", "reply": "{\"type\": \"individual\"}"}
+{"key": "b68b75660781e1c4af3df3d6d75be57fddd6b2cbc8be4972b912964f70953090", "reply": "{\"type\": \"individual\"}"}
+{"key": "6a41f657b7147b0e824334385cdf72d57760010d6024eefc49e8ad68402ecad8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4e37d1c4d7bb98911bada745765772f69e5a835666d4d6797ddb2b7b7024d982", "reply": "{\"type\": \"individual\"}"}
+{"key": "c98d59f0167276ecfa8879ef40935e6ca551d09365edf4e42e9f9dd52f71757b", "reply": "{\"type\": \"individual\"}"}
+{"key": "b9d33e331666f001ba104913e8d8c459220a18c9f0c5bfa25700e4408af7b742", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "54579735eb222a74f87346c46567a000ce39ffa174b2bd9b8bfee3714d372abc", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6b12f099294be73f4a2401940792ab0496aad1a96ef6cce54302893cc5e30c1d", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "e1a8ed8785caa089321bb549fc907d2ffd8ed9ee5a50565f2239e5575a37f35d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5fe19890018cf6d4b54087efef7435f1eebcd687843cc0ebdf1ecd0d5a69b347", "reply": "{\"type\": \"government\"}"}
+{"key": "a228ac60b1dbb6bfa52a1f1975453d10ee69014c54c7b1142027d9b5f5674eaf", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cb27549f7f747f36287e8499bef10e7aef6bb918980f9aef8bbf053cc4ff635a", "reply": "{\"type\": \"individual\"}"}
+{"key": "fd21018fa285469ac3fd2c21f0504150d3f0b383961be554e12e4a07e44b9fa9", "reply": "{\"type\": \"individual\"}"}
+{"key": "2a5cffe7b17d517ea1f27deecbb7af5d5d50f3812a87bf6d324d0e5c6f2060d4", "reply": "{\"type\": \"individual\"}"}
+{"key": "2f7d7c9beefe4f6327ec2a1c98182fa1f7028f8f64bde4283ade1c56017a17de", "reply": "{\"type\": \"individual\"}"}
+{"key": "fb90646802a800438a43f4fc5ebb3024d7985854ddc6f3f1a3b1615b907f80cb", "reply": "{\"type\": \"government\"}"}
+{"key": "df357fd33058a1bd52310171fb757495deb7765a30ef26b66f5dde023ab10e52", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "bc27c7ee45aa961c1467a1a69ea3fe0b35e28545043f42f4abea4c838d409350", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "42e00c3918968e218519af62ba7ed4f0a14315bc7686ea1980696c7d19b29360", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ac301b7065d7d19bc5e635684c8426414e20ed43e0ad6da58fec30750fa1248a", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4e79bec078a3dbbacdd2e413c5a0ac6cef806d559f80a2ecc3bdaa2c04abf936", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f3ac9bc6c49630ba285e8b1ed27e87afef1ac4880d97eb69cf45f77137e874cf", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "0143d82214cd8b8a56693584c40c094dd1a15ee1ab5157f122d8d7c994eef6bb", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f120f4fb0f24ad6440e881dfb07d6db49401a1db5c784f54dbdf03dd5361d020", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5eb9b1f0dc4527f1032449d0d569949871457f97d5001d2e4d4f4c407193514b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "412ee6104c0da17ddd076c974e55425cc8cc5d2697df7bd12e698de4069e8f84", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "2ea52d4178cdc603f711ec5aae254856d071ab2674733b1c234271c3d490ff96", "reply": "{\"type\": \"government\"}"}
+{"key": "ac840538e2679f4c0ee14de0b7fdd228203306d644d4c077cbeab52e848b39b5", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "91383fb7e589589dcb3aefed8d43b8df33cb3993be5cce1a8fabad631d88efb1", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4412865092af8e0d4d1c0d571cb1ceb4ebc6ac11882bf5a51d09b5696c6bca69", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5bc286a155167357cd90ccdb94509195d91ee65e9152e9637bed680fa06b8a71", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6d664aeecd051b668f2cc49f87626c5f097e7ab90c3f6e680b01f363d6a1605f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "546bcf3fc1e80ac69b12850206acb78f325882b0700843a1d193846e39b78750", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "c28f1ef08fb56b7b28f1ef8249aa42418057b608bfe5835e07e7320dfd12e474", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "404c0d8f0ab2e4e951ce9420c9d14ea1bb42ef37b63badeee6a9e5d0d1eb08d8", "reply": "{\"type\": \"government\"}"}
+{"key": "52b694ac8e4d23216a44b33a08af3f442e72f18a21d2708cb92d5b213b4f834b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4e6a77bc17a7fa932d99fe94e2ebd64efac23dbecc6b3a760e9a4b9ad3c9ffce", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "fa96c051a715bbd326e0883e293c0319210bdc38c45bb4c77fbe7139dce0db34", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "43a0bbb85b90bf3f9b8ac2070db07f30ce40e60284a99d24f7d7ca14dc3237aa", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e024c73cd3e513f0a9fa0805362904fb124de1c77932272454d91f184d3b436c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ea8928c8ab3210961159d87393d01b51f46c3d50a210834243080394c54f4182", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8224ac70dc0e25775f461306fff7f67d1609a59e8e906e3eb6536e2e40829f9c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "96414e7b94803894e2be85ec2fad7c220eedfe06dc6c30c9a00101f46a49f597", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5c709ea875d0d1aa35dfb612adde4ac0b98ff463c1a4ae8e798d006cbf6b6a1b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5a4bf5d8d0786eb855f6dbe53d1ff49b697bf9153c9273769763cf51ffa55c36", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "a6f36ce9f0f61d6605ad0b9e8b46ab1d0f7660f93402ce8e0c197ac90c89da45", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "42daa045342fdcb69370a71292bba6d95d8aa33dd0409d859b291d1cf2e7906e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "763c35ad6441a3cfad7be592f01db0462565ff0cc33819d8c475fb0744872ea3", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9625346f501eb9fbebdf432b3492c615b1941b94468396a8eeb63286a25c3e27", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "ece5eba066f87f19e0e9eb3cd93b7f1c049f2bfbd33f74d03f16bc878df6411f", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "4616a62cd5ff515386f662dcad0324bd03dada91e5182c0abfd601c801dbe0b8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "c37908e3242884dfada93d702c93629a0ccece3f906185d3c51b63721424fbeb", "reply": "{\"type\": \"government\"}"}
+{"key": "ba78841dd16e6c74c65ad61a920b9e8ec86741d05a7d8102c663a96ece12e317", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "d2e4cbe855125573f838bd7326bd65382a3bc54a8f28002030e6bde477fe25f7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "411cf46385a1a790e175f3928da94c95f63170800552686905674dff633f661f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ba87f49ab90c15edbf2c16a4882ce3530b758f1dbef62407ecc232b147559b4d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "fc9b0b5d31f61f9accf0e5112950faab93499e11b35c523c61ccbf932d0a5a46", "reply": "{\"type\": \"government\"}"}
+{"key": "00b0c7694863c7d7c96ba26bbd5fc4f963f0d2eeef787b6e6dbbf598502c8745", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "2ea1b868734a01d244f0ed7136a048c5949d8c144872e4f047230e0f75ac9568", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "a421cf358a7ad0ed3f1b4ea292ebee4f7fc6835f9ae51deb487f8ed56894883f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9962c7cd800514aed38a5a191ed6bcb0e556d4dd59de5560d76eb94e9af63406", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "bf1d0be4ac1806591008ed3e5afd15f0c359ff6994ce62f51f329ddc41142a92", "reply": "{\"type\": \"individual\"}"}
+{"key": "cc9d55a5dc6ec14b7e6f1e810663c818a6e70a31ca2eaa3e3dd47afdd7a65987", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8cfb0195b29a910b3c41fc2c3781b826c5d2ddd69a45d0b43b9802d0c4071271", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "18deca5d602ddcbcb3d53ce51c87783deeae7545f48f5d0daca5d8800d0250b5", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "017c29ad862c6c56aaf2aa7a9d1da708de803bad4a04821e7c343be3b07f1b38", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "a1418799dec249aeeaee95a18318a6ef8416399f458d580da7d2252854c49d73", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "bc137012ba9bce723441ef36b932aeed35dea629f17942691ba0a251b4899871", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "f3de9d69bc1c56cf5b1dc807fbcc49537451a16acd36047c18ff2817983cc99d", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "0a1b21a33006fefdfb5ab512018400a19cfb4815c0d37dff3829baebe74b7e58", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "46ff3c5cf2076b714ab46c915530edf3efe27dc571f27ec4ca10bcdd5ab7a7c3", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "3f26e21f1d43f298f777808b3c77e63ec146cb54ed2a5587f65e832d0dc3f563", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "7aaa83313c811f16de5d4844332d374d313cbeb6dca93bb81324b4534ba5e85a", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "1130250d0f56aa43d21291df7e3b009f6f021dd6f2e2176efb3e6d3ab10f7267", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "291e8a043cac1cf6efa8779e6cce0b3bbaa36b7189f55786a0bb3651ba505544", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "91b9bf66fda1b291b17158672673fcda1a4d568856de20bea047a71c7a1f19ef", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "9df6a7f2af6112a053373ca1e3ae63eeb15b6a914035be28b0d305357b1b4eb5", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "e2cf6b7aea9a7417b565c591103e3aa8991b3f7922c1346421cecd219f2ec0cc", "reply": "{\"type\": \"government\"}"}
+{"key": "fba62d96096ede9fe0ce51fcfdb6a600fdb9bc4d6aad51d74346155a9ae58a7a", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "bce99af843c607110e7109570280f7cf5765c58164e4568f79396ccffa77211f", "reply": "{\"type\": \"government\"}"}
+{"key": "07301d1f1ff0982d98c8ea4425b69fa4ab07e6d892472a65234582ce4ccb5a03", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f59a4a5599a9fc4da78de13003a882f83c8451e9f497c51e2d201d36611f4af5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "efb7b25b1c58b3979b9edb852f640635db530c22cb8e8a8d39a38daa0fbdf3c7", "reply": "{\"type\": \"other\"}"}
+{"key": "2e38e9fc712ad83fd745c7f11b0ad39cf94b7fbd4fc8581b429a8bec8ac22a98", "reply": "{\"type\": \"individual\"}"}
+{"key": "f90280e5de9fcf3b436dcd2e7d1156da0a9edbf16a98909d4ac27777db0ef901", "reply": "{\"type\": \"individual\"}"}
+{"key": "432a05a12adec9adbba61fa0d9e2e16e52eea82a3793e3247ed1b057f129e2cd", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "eb8b9d9eaf40162e642fdde2ec312ce01ee1eaedee2d02488afacde5dee65f0d", "reply": "{\"type\": \"individual\"}"}
+{"key": "731b7865558bdc3b53553434d8ad52f1c6c813a49ee9fa87307a6487525800e7", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "7d73799d6415cc573b320e29726cf381dc6a4e17275ad4c92a0c780493bd9c4b", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "09c4fc0d1292246981fc1f135115e14cd5fa9dfcb0aeb3e64faac2f8ee40c246", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8a9d289478281fc120bfc3a057e7a58f1c6d7c44a22aad7a58df7b9d2401267d", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "b6d456025c234f60687d128e84e0ac300bf7da7e3badb43162a41e5f389362c8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "a5f97f1d32f5b145c4554f73f069d4c98b2b72e9671af46b5abe7a24121b0db5", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "afd36f18d2a8f236e63100f71113b826a9b8b9c5a4c0de8b2fb223e2bfe4a0a9", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "9f77b7601e1447f46a5270252b75d5bbe1f3c74d7a9ddfa413d25bad11a1db08", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "b0ecaad4b9e484f24c88f6fabe266fb368686fc2c372dd6dfa62653cb55b3e75", "reply": "{\"type\": \"individual\"}"}
+{"key": "a842421e9815b11669989a98cb401929d99ddf8100247f339522123105303f69", "reply": "{\"type\": \"individual\"}"}
+{"key": "01a9679866a3a175858b166489d3b38fbb14c27a60c67b64f8bd1f5d464ceed9", "reply": "{\"type\": \"individual\"}"}
+{"key": "95259a3557ae704d5fbf0ecbb15d635c321c0eba06f7a778035d19f3b757fe37", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "b958e4ca77e93c45cd273258e04bb4ffa072d137d37ee613c764fa3b6a7b26d2", "reply": "{\"type\": \"other\"}"}
+{"key": "bce0101ad851d80fba9da5eb395cbae40444842e3bbd099721cc2f0d006d748d", "reply": "{\"type\": \"individual\"}"}
+{"key": "11e6e8cf151f078473a2da41f7ca7abbe56606580a5b4abcdf3ad35d001de774", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "64dcf81c71620706375fc6fc10fc8ed932e20f08d818e4ff4b5df310c926e3ee", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "d1258099f0dd48e241f90d22458b8fa1fb0663864d9d511b9a21b7de497d173a", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "808b4a7c14a2cee6f69b367a625864df8bf05d08c2e498b560e1a8ae047e221a", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6e2e9d9105c3bb67daf2ba1d5fb540093cb4ca29b50cb0068e3f5fdfa71e2632", "reply": "{\"type\": \"individual\"}"}
+{"key": "18d11520b06d92f5a35bc007540ff30a9756c0494d522fa4902eaace2379432b", "reply": "{\"type\": \"individual\"}"}
+{"key": "3c684b638887615a2d4b1a1383e453b3a3716ee9052fe879af03e6e0ad1a397e", "reply": "{\"type\": \"individual\"}"}
+{"key": "223787d517ffe10b5aa7e428c73b0f818d921a51917df929141a77af214afecd", "reply": "{\"type\": \"individual\"}"}
+{"key": "6b1808027e42c659acc9a37906d2dc50fe024caa3020edb817f8ad2262465924", "reply": "{\"type\": \"individual\"}"}
+{"key": "b9044ec65ac5e50f5cd940ddac90e316144a9fcd7aab66915d856d72554f0a30", "reply": "{\"type\": \"individual\"}"}
+{"key": "e427ed5e793f97f38876a1a091c2c4fea7913e3d2872d87136652af446984be5", "reply": "{\"type\": \"individual\"}"}
+{"key": "a99ec99d3c6dae59976dfbd25fea8c0d78ee2b5967488765effcf2ea9292b2ba", "reply": "{\"type\": \"individual\"}"}
+{"key": "48628b7fe5bf0f89af7762e7a1ec6a14830a3ffdf0e3e4f679807d8314522153", "reply": "{\"type\": \"individual\"}"}
+{"key": "74f1ae292949f8c03a85ebabccc11cf6fd25079aa9c1e56b26338bfbd2686123", "reply": "{\"type\": \"individual\"}"}
+{"key": "3481fcc669232b26b27ac7a2460ddbc56afc82ee67d98cbceeaa3b57f7472570", "reply": "{\"type\": \"individual\"}"}
+{"key": "248e5aaf57100ef60ff9781e8a3ca92e5fa0ae6f3717b4dcbdca5b193a1d49bf", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "fb46b7fa1835955a58b5b60e9423ab4c2cbcf6c4d487ecd52d692c3905dd7146", "reply": "{\"type\": \"government\"}"}
+{"key": "1a35b6418478e0aeef69a659be6911c3ae752e5104be226fbae170ee8f60fb10", "reply": "{\"type\": \"individual\"}"}
+{"key": "ee39f95e41020aab32e40c392b19202183a2cac79837612215d5585a3956b923", "reply": "{\"type\": \"individual\"}"}
+{"key": "6c125d83dd24537a25b44819d340084262d7685d8f4d6403ffab39d2f8cbcb4f", "reply": "{\"type\": \"individual\"}"}
+{"key": "a56aa0fdc7b0059b40dbe45dddd43b25c194e655efcc1b620634e94cacc8537f", "reply": "{\"type\": \"individual\"}"}
+{"key": "18a4546e3cc59d76ab0d913e8e81276d82547eb79f8530c48693b19946a5af37", "reply": "{\"type\": \"individual\"}"}
+{"key": "375b052d33142cf63422d8148304e03b7af4310b0d2c194214737cc4f96cce28", "reply": "{\"type\": \"individual\"}"}
+{"key": "e5557916cd479bd735a65addea39a6b305d4505b100433186259c092762d34f7", "reply": "{\"type\": \"individual\"}"}
+{"key": "4696fbd3ebf6cc3beda4d47882c04931ba55bb8cf8e1e6dae41ed6d9be0bb4ce", "reply": "{\"type\": \"individual\"}"}
+{"key": "fa6e9332d7a7eb6e0370391254361ab5a60cc22f319a8d15d44e6d84dfd1a955", "reply": "{\"type\": \"individual\"}"}
+{"key": "6cb283ceb06f3af358da8e866f6aaa62b06da72cf47fae9ca158c4b7f399e1d7", "reply": "{\"type\": \"individual\"}"}
+{"key": "e91a1be89f3a5a8483283d8bdf34e8fe7aa040d0ee96e25f4fde630089e02daa", "reply": "{\"type\": \"individual\"}"}
+{"key": "83e699396ed69a590ae9b565dce7e8f65cadecc3ebf997332b3b4d2cf9565075", "reply": "{\"type\": \"individual\"}"}
+{"key": "8e8e024b4f7408dc6d2946955c633c8ec24b7282cf98b053aa75e9a816a9aa96", "reply": "{\"type\": \"individual\"}"}
+{"key": "7aaf3714bb06e5dc534b0ed5932f120e546d9fd7aa00aa1eab8849cfba7950e5", "reply": "{\"type\": \"individual\"}"}
+{"key": "9eb16163458c43bdef0f4861a4f0efea8857798faf16d85775a5aec55a0436dd", "reply": "{\"type\": \"individual\"}"}
+{"key": "227fd2378e1eac8f2819e49af0946c93026ac5af4c993095198a8a955faa75a0", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "729d141ed3091f744dcc41925ad05567aaa952b4962d4a514642965f0b37076c", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "adca87f956626e971cb0fe79c12ebcffd6e20bbf32b7757dfbf7537317c868db", "reply": "{\"type\": \"individual\"}"}
+{"key": "4225c7ca13c17b4c4101eb2c2a1bd923f0c93404073e7d4861c6b6fd6666a8a0", "reply": "{\"type\": \"government\"}"}
+{"key": "d742d55f39f15565831a6ba20eaef37239019a01d87fc364871076468e43ebc3", "reply": "{\"type\": \"individual\"}"}
+{"key": "f3b003c9895ba6d4ed2f76874216c14d7f4198ed57c3020dab36ae0e3c90b755", "reply": "{\"type\": \"individual\"}"}
+{"key": "21661affd7ca0f5f39ef84a9d9eb7bbcabbc4872d34d614a5c6025be7bfe3124", "reply": "{\"type\": \"individual\"}"}
+{"key": "ba00e09495ecfd1c108e1b1e473f304a1d778d6509b53c4126ecb54bd0c55ef3", "reply": "{\"type\": \"individual\"}"}
+{"key": "cc4ace9832c0ecde848d249ef87d34dca3f1cb9986977fdaf86ecbb28f5a197a", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "517f8b07b4655344b444648db7b3c83a5987ff03bcb5ab364014835770b73a70", "reply": "{\"type\": \"individual\"}"}
+{"key": "416b1108c8f0d1b32ddce4e2ed75ea99b1c529f41b32da2a8825bcf99c9df0ed", "reply": "{\"type\": \"individual\"}"}
+{"key": "4ed682aebf3ca26dae3499393ed81f1cb0492c6fcf708f4db44b6e12c834e42d", "reply": "{\"type\": \"individual\"}"}
+{"key": "d83f251f27f64f57c7d55897b4b9f91fcf181507e4ee13f2494d81cde9a71525", "reply": "{\"type\": \"individual\"}"}
+{"key": "05ec78305f25c07f32567a5ce51fcfb1e9988dc0b0509c3d18f92203fe8522c0", "reply": "{\"type\": \"individual\"}"}
+{"key": "476bcddc72be78f25918e92957ec6ecece4167a5586829110edf0ca1fa9cf246", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "c8fd3f372e01ec935d392427900094390b2aee75b4ac6b722c35f9e6a340eb57", "reply": "{\"type\": \"individual\"}"}
+{"key": "611548f607c778bf1929270a4be512ce9d4c55d94c06ed453b0fbcb0c211c362", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "7cbff1741c877452471d96baecd909526a1c866c68de3d3a890a7321c0425748", "reply": "{\"type\": \"individual\"}"}
+{"key": "e04721e6dc13d30e099d68917953666dc3356551fb958c43ec93f9ba3479a1af", "reply": "{\"type\": \"individual\"}"}
+{"key": "29307d0e3e477e86d241c9b04023262af90e5f8490571d12a3ee9d900a2b3c72", "reply": "{\"type\": \"individual\"}"}
+{"key": "5c9b35c270af6ce22cdef0c6dfa753423bcf0f543f41707cec9d2fe062201f92", "reply": "{\"type\": \"individual\"}"}
+{"key": "7e99d28c896dba145e790ec9c7bc623feca5efbc12b8d96f45fef4a3a6212557", "reply": "{\"type\": \"individual\"}"}
+{"key": "b0651a04c86afe0ef38a344fcc4dd94636b4ba1a25e60992e7fda11810cb5b87", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "798b392b1eeb6864aae167125060c57bd7882e32dda6a59cb45e63220be08f67", "reply": "{\"type\": \"individual\"}"}
+{"key": "03f2d38b93dbce1d1d541b4a5a286d91dd62c00470f3808b2b6b181026883723", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1eb334e2bfaaf388cc95a79d10380e90015f3655bbd72f11c98bc6faa59198ae", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "0a08d72521753d6f65e5dd110fd9556445ee76e4d814bf19bc43d1bfd3a8c05f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "eb90c762adea58cb7e4dabc9c4a8105c04976c7095d50364ec44158972a6a12d", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "7ab8db4db2a425118a5013c3a4675db3fa3e08b524b3f01259baf564b0eca783", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1f994a5878ed77d33ac99f465e44437c6c63985b3c19b00106f53a3778a59f4f", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "d7b1da2c0b34ec5c5ed849bd10c725c8ab52690cf8e135563793e92143d17dcf", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "3ca912b83a24e835327adc8b7567b5c57f80170a74f244f8553a29fde423ca4c", "reply": "{\"type\": \"individual\"}"}
+{"key": "c18b377667272d6f59183f9fbb4307054205dd7cabd9d1e33c68343c2ad2fa62", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "3dc73fe36375f0f17045edc113a8b507303dc441837f58d643989c5c9b13db33", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "2a33aa2d0bda0c9a74d6c7a5851719d5909e3d4b27cb0849cde30f95f37fcf7c", "reply": "{\"type\": \"individual\"}"}
+{"key": "8bf54dcb9528f40db6bd00bc423b7fc222dbfccffe44fbab9d660862509eaef6", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "398bffed904ceb686ec6283a9838952fe13c581c6af9eaa7b30c667e70cabb88", "reply": "{\"type\": \"government\"}"}
+{"key": "c7c33ecf04453fa2410748a84ee4f44505f129941791bb9befcd01c51db1f947", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "d02962f0b1ee8063c5552ced190abe300ef881b955bb2775eba5899a2d834cff", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6bb88db91166638f0d55f20851ff07038d65bdfd75c266c5f6a061fed05772fd", "reply": "{\"type\": \"individual\"}"}
+{"key": "528456765daf0e897af3159e2daf21c79357d01c3b180df6e25b4a9f5b39f77a", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f89e3aaf0d0071dd777cf79bb045544e674a45601031cb4b478be9369360fdf7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ec9c41ae55ad064a668df1e52421bb464f8b98eca3011f10657f9a31f86a13b9", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "d2c258634b132148b8b32abdf58ce0e8a82c06af590e53d8b3975e7b0aa544b8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "7492df0d6772a5188f025dc8643a860c61b9bf1b9a8898c92548566d8f346de3", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "20c66b63d956c1818cbd403716667dcd3245659388688f3608a983c0bd35705e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "45d9e4473e23962f6f430a45dd7a9fb7244690d7db3cc91d37287e1a24a255ed", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8c301cc2f734039914f740e7329b189957fa42d61bb94ab6a568633e26cc3ea6", "reply": "{\"type\": \"individual\"}"}
+{"key": "631183a5cfcc543061e51fcab771e1d2c36a9922d8b24ef344eba590b09bac52", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "12a1a79a1c583f42c0c6c2917dfcd43534dd5a0c5f0988d7a4a82c686286cd07", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "ea054f8bf84f7a2d04cc0e6bc8a2e119011d3ae788087c04c386f8b188f69832", "reply": "{\"type\": \"government\"}"}
+{"key": "c60cd3000158aa2f373ebbfd8cdc66c687763a9d0d010537a3f2766c24120acc", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "46480a8d8ac0637b4d17929c2e40199983e9f78218960a8c2508f2ea09b2d00e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "a1da3ddacd44b4345e6c186bd2eadaacc5df6e96efc1fa4212016106af3f2a6e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "c1fc3914d14da05903ff673e93c40a8b2609147517838dc589fcc4a0f6d9df91", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "293536f65bd543ef3c5dc02713091a85fec2a5cfc6f89804fcf617d2996c16dd", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "44bdb2766ab124ffd2bdfc79275152d26d95a7eed32e4532117e31aa671a2795", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "1b7cdaad842ac4bd971fb0fa4467ffd48e598939a21579f33e76b06472001173", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "14db2f68ac49db6977a9b1b43651776a7f665f108cf9b4c0982c7655cdfaae32", "reply": "{\"type\": \"other\"}"}
+{"key": "58d6fcb7e6d228585a8aa3a4caff9491ab5ffba8d7f5ae0133d6516780472f33", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "195b43db4d40802616b6d1decd265d8e402e77e09f129435a9b0f596a477c6ee", "reply": "{\"type\": \"government\"}"}
+{"key": "cba6c824e9aef19a712bdd8f78d249773713a38ad6601747d0735bddb11c5bc1", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "dcff35e03c5ababd5aabc2440571250cfea7c95ed73de7ef63984489f6924371", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "cbde9e0f9e7af2b3d476f5885d0ec3bbc760f63221d8c7c9f5bb4d878ecb75d6", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "5005cd48538a56351d7c7e0a063bd7cd869451c61e79ec25e2d76c4ec58f8e86", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e0644d5f9460bb2669db9e6c569adba26daed41dbf83ce56d76e8088c2602779", "reply": "{\"type\": \"individual\"}"}
+{"key": "1258196956429660c631ee61b6dca9a368506ef722391958efe9e79ec6136a95", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "04f9bc2b37bbb9b4bd77e19a8d625a6b2b8c2822ac0be01b79ab9a30710e7c77", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "efa5e25983ff74a9fb3bb36b069ba97802384aad75682b4ad67898178bda234a", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "ba6d43e2000ff5078c2bcd2fb1df24c3806d1751b15634ecc08d3c4711362e8b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cd90c728fc06ca97867e30b5bdb863ae8705af00ca5887310f61e9b0b400fe35", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "fa6a6a6394344ad2e699cbdb7c7d20088b216b8dbe0d247de790d0e29beba6a1", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e8f02e30b5a1210b3847393b42ef2daf89c73b964dea2b3bd259feda2a48fb9e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e91debdc89b78b6eb4075ec1647a2117edb932aeb00effcea3249390b256c0f9", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "2c089bfee6bc878e4fbe36df8f85a82f91c4f8e38bf9927c7db528af47be995e", "reply": "{\"type\": \"individual\"}"}
+{"key": "953edef6b33a853a8c332034d48496948d3f8f95fd05203b350dcacbdfa68cba", "reply": "{\n  \"type\": \"government\"\n}"}
+{"key": "4a15726e48bbcc5ecac9e47a4985547102f9c76bb7fc56dd6ab25390559fa62c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "695e7dd060d0e5b8bc887823394630ddb3cc0285b13371f28ca1b5e1a37732af", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "68c013f27a6d176a844c1150dbe927f70ddaa40bb53a66bae9bee3da7f31d7a7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "47575c9579e168e46a91d10319861526b7b7815f430d4caad835859ead854714", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "848a5542e007c2654314facd6ffcf70f76f8fcc304886c2d35fc325b088871b2", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "79fa8f15dc39640acfe60d6f2f0855d6fe07c8a647e186098b88461ea7ff3f53", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "732d6ccca2de443a23883f0c0a1efbf26ada2a8e3ccc5a14072342f2fb6a542e", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "b77f261a1440494f596a5b18cadfc233f97cfa744f01ab263e24e7d0de042e19", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f5344c91ecbcfaee621d27f5d53eecf34729b09abb160808561d63c8e0aa193f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "09506948c6adbbb06bde4070914d4569f44f96d2ea76b58c3d2a9add9d836db9", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "a14be909d8d56fca1d3f7d2aac9f2a6d44d76f3734cc9481eaef6659ec44ef17", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8382871b1d48ead6028700bbd1e2ea98bbf53d93880a4aae7aa3a2ed2a8221d7", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "86956912a6df1388b4ee382af0ef3e3a7cb273e97dcc88d5137b2e1ad8a2f0cf", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "c184de4b8146ae141358e4fa57a835e4cd072f18e75a5206fa4ffbf8eaf8d362", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "1d61e53cb9b9cd85029ab2ddd74e5f6877f9a025e4134a250fffe2c266e03a91", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e73726b97f033f70a5e17090657dd52a2ecfc15476fc87e6512f34d260e16995", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "81c44e28e690dbadc7fab4f7d6d509db1577b09c219506ddcca2b2d3055cbf62", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1d04e46e39e809eed0e23b9cde20f3432c6538de4b09e963b01585e02b57fa79", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "7a89926d9063c03dd75b386b63be10e7e08c6f439f73824187801b27e207cda1", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ff8f37172d324d739df88cdfc54c41c588556b36757412e996eaa826bc694bae", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "db6e6c95ad6e2fb16e7f6c38c317f9fb9f65016384cb4d754fff4bcd33315bef", "reply": "{\"type\": \"academic\"}"}
+{"key": "f1215171913e2d67c91b8fd32fabf9f868c23616ed794d7446473adfc8113a79", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "73250098a2d56591b9e2db0add2b5674ad27f9adc9cf76ddac91c432ef6c68a1", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "453289b32221f5afaa338ad1253f30f73b52f2270519a958efc1be259e743482", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "54e4337ec1424f043a0eb7909b22649184b693a52bc96491a72e0bc08fd6c076", "reply": "{\n  \"type\": \"individual\"\n}"}
+{"key": "1219ffec591aa58ab282bef7be31fa5ce3161e6d2b56c95aa361b8d349745bae", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ddd5b7a55fb3ba8adce874c512558b76f021c1995474031b69a4007a99e9c0d2", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "66c8d16898d0bdd1f4bf4ec7bdfcc6d3faee05d9df2d42a1e1ff2db9a6eaf6d8", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "ea4cb5b61ce702edf061e1ac5482f04f74df4b5181723a83a044eb8550f16731", "reply": "{\"type\": \"government\"}"}
+{"key": "d67cdfcd60504b656a780afe0c32faba2a2cae593fa03286c478f40ad402084b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "0b55521801bdacd1775b6009be024819af48b3b7524348c58cb07c9643bb769d", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "03f901365aa29bd8162de1e4c0cac69141b7d617e43bbb46487a79568c2ac3a9", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "558b10432acd176013db50263c427fd94789ab9c888ac6de45cac577a452525a", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "62941d838770b3ac04b245461182bfa753ac717ba403cec450cdf0c71325d966", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "513a1c1fa2e40dcff70101219ab3cc0d3f12165e748aa30899b02d82c84e3c09", "reply": "{\"type\": \"academic\"}"}
+{"key": "c55e6c99e8a22f284c369ba89a1a64e61b49fd545cd13d19db3934297fd84a0b", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "2523bbb595c75a19f9488d6777999da0cf94cb59849cd100ac0ff070dcf2867f", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "4563dc66bab063d98e01b73f1f5b1011f280a18ebf5b174713139c837c467ea4", "reply": "{\"type\": \"advocacy\"}"}
+{"key": "e2c02e7b8ccf30d2cb01e8064f3b621713b88d8f9ceef8da7ac6dbde5cb37f25", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5be705ab68c1c33aa269dcf888c2659a35eb9cd96f7cfe5859887b1cb99e0633", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "36b325f1b922531b15ad9ca902eaeeacf44e2857769f4e6d4d0b2f5cb7e6edcb", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6e81d8b696f95ddae5cd0bd7566fc2808327eb341fca8c6d3cd839b4a7f42053", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "cfae8b5c33423ccf994e3d66c596b0c82a0a9c4e97ad8e64ee306e49c52c1f51", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "94e774902921e011f61ac664c0955a56c9c425c734353fe7755005e33cc74221", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "1175d7411fc82a6df53f8f93a3fbd52e1c7f830be356a98d03d1ff1f587be14c", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "6582c774a74d832b1d65f2921d607c8a71c97120e2ac5b047df8cd4361069f2d", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "84b42f1a1cc2ebbbbad0d55ee2ed0484c6dfd47a8e72c4f5275d2955218d0e42", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "f1dc31ba25ecfc9a0c56187b9ca2c3893a9c701f4a21fb3c89b1a53604d72356", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "8f01c2175588abdc8321fffcec120518b9b9a1e6965e276b5ba3bfb3281a4d4b", "reply": "{\"type\": \"government\"}"}
+{"key": "6cc1b7450f4f4ea905ec9e1f318b37815eadcf7caa3c4f68be974b82b4ea9f1e", "reply": "{\"type\": \"individual\"}"}
+{"key": "2e5f49476137c446c347988e0a1c9d2b357b4146eb8262647cc89940822565ba", "reply": "{\"type\": \"individual\"}"}
+{"key": "d1e05834967403a11e442c873b24dae511aa86797e12d1622f5dc0828282ed78", "reply": "{\"type\": \"individual\"}"}
+{"key": "f4982641fd06737ccf9861c0998333fd37291e3cd79c7e6fdffe24509606fea6", "reply": "{\"type\": \"government\"}"}
+{"key": "df7913720f452d2e7d3b1b3ab0f86d0629802285881586fc5b0b8cb79fa99063", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "165f981a8d8aebb1d4a54fecbea7d91e02fc808ffa0a360cebe97f4d8f94e5bf", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "7ac9883a9c82a36d7e387ebdd0929ebd7284be3a64e0a54048bec1213eba3dcd", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "15d3e276cbbb9c873ee9bd5565418000a2ab1f16a74046003bea58d7a6458ed5", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "a7531f53e75d2c149d911b908e584e7402418193bff9abd292003d7ccdf63b99", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "7925add1336150de1d5d1338e8415ddaa4baf8cfc0c7fd0e4d2f6d44734e62d2", "reply": "{\"type\": \"individual\"}"}
+{"key": "b3230b8cef53e6089b4ff9243cd1b3b6d11c71958d5e8b6b07574d7f46e00e14", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "652e90d642ca59b1cb1e047097ed83172fdfc53e562ad99144a2caa0a9f55782", "reply": "{\n  \"type\": \"advocacy\"\n}"}
+{"key": "8c6be9e85dd4fb2a2bb18e136c126ab796cd00f6ca1e9addb885e6367fbcd8e1", "reply": "{\"type\": \"government\"}"}
+{"key": "a6a52acf728db16ff3de2e1c246559b4adcf5d172af5fb61365e33334a572c71", "reply": "{\n  \"type\": \"regulated_industry\"\n}"}
+{"key": "abe45d68c89f5f2b123450440aaeb832424aaecfe49bb8243938bba56681e6ee", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "e90d29f1ed6cf59be5951d1d4c1c38f9268551708b7213c87617e88a21e17835", "reply": "{\"type\": \"individual\"}"}
+{"key": "71c223fab5ce2fb6f49c61907f9c36a553c1ae647c5a3cbce1d5395893951ff3", "reply": "{\"type\": \"individual\"}"}
+{"key": "e64aadcc779d810e8776e9c834fbda67de729a9e35660d751f339f7bf4620db1", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "5f29c6f440c6f5bfa8f9a1348682e299afbc9dde4564a777d443a7048a6d3667", "reply": "{\"type\": \"regulated_industry\"}"}
+{"key": "94eac350dc463f814e59885f0fcfa98c4e293acbf2c44bc363bcf63cc15f2775", "reply": "{\"type\": \"regulated_industry\"}"}

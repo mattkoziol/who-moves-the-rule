@@ -96,3 +96,25 @@ def test_rule_scale_puts_rules_on_a_common_footing():
     small = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     big = small * 2 + 10
     assert np.allclose(rule_scale(small, small), rule_scale(big, big))
+
+
+def test_random_baseline_is_averaged_over_many_draws():
+    import numpy as np
+    from match import random_section_acc
+    secs = ["a", "a", "b", "b"]
+    labels = ["a"] * 40
+    mean, sd = random_section_acc(len(labels), secs, labels, k=1, draws=400, rng=np.random.default_rng(1))
+    assert abs(mean - 0.5) < 0.03 and 0 < sd < 0.15
+    mean3, _ = random_section_acc(len(labels), secs, labels, k=3, draws=50, rng=np.random.default_rng(1))
+    assert mean3 == 1.0
+
+
+def test_cluster_bootstrap_sd_resamples_whole_comments():
+    import numpy as np
+    from match import cluster_bootstrap_sd
+    assert cluster_bootstrap_sd(np.ones(6, bool), ["a", "a", "b", "b", "c", "c"]) == 0.0
+    # two comments, one always right and one always wrong: resampling comments, not passages, keeps them whole
+    hits = np.array([True] * 10 + [False] * 10)
+    groups = ["x"] * 10 + ["y"] * 10
+    sd = cluster_bootstrap_sd(hits, groups, n=2000, rng=np.random.default_rng(0))
+    assert 0.3 < sd < 0.4  # sd of the mean of 2 coin flips = 0.354; passage-level resampling would give ~0.11
